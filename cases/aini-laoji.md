@@ -2,11 +2,13 @@
 
 **看见自己，把自己的一天具象化。** 我想做一个和我一起上班的小人。我开会，他就去村口；我午休，他就躺进吊床。看着他过这一天，我也会想起自己上一次喝水是什么时候。
 
-[进入小院](https://josephinexyy.github.io/product-portfolio/garden/) · [下载离线版 v0.28.0](https://josephinexyy.github.io/product-portfolio/garden/aini-laoji-v0.28.0.zip) · [更新历史](aini-laoji-changelog.md) · [反馈问题或建议](https://github.com/josephinexyy/product-portfolio/issues/new/choose)
+[进入小院](https://josephinexyy.github.io/product-portfolio/garden/) · [下载离线版 v0.29.0](https://josephinexyy.github.io/product-portfolio/garden/aini-laoji-v0.29.0.zip) · [更新历史](aini-laoji-changelog.md) · [反馈问题或建议](https://github.com/josephinexyy/product-portfolio/issues/new/choose)
 
-## 线上现在怎么玩 · v0.28.0
+## 线上现在怎么玩 · v0.29.0
 
-1. **在小院里走走。** 点路面或草地，小人就会走过去。从门廊沿碎石路可以走到池边。靠近长椅、心愿墙或吊床时，会出现可点的操作提示。要喝水，可以点水井。去村里开会和上厕所也可以从菜单选。结束午休或散会后，可以在日记里回看时长。午休时，Milky 会在吊床旁的猫垫上睡一会儿。
+**给 Milky 编个花冠。** 点小猫，等小人走近，草地上会出现三朵闪光的花。顺序随你，等两位都走到花旁才算捡到。集齐后可以点「留张照片」，把戴花冠的 Milky 放进日记。刷新页面会重置捡花进度。
+
+1. **在小院里走走。** 也可以把小人拖到空地，松手后它会沿着光点走到落脚处，途中可以改道。 点路面或草地，小人就会走过去。从门廊沿碎石路可以走到池边。靠近长椅、心愿墙或吊床时，会出现可点的操作提示。要喝水，可以点水井。去村里开会和上厕所也可以从菜单选。结束午休或散会后，可以在日记里回看时长。午休时，Milky 会在吊床旁的猫垫上睡一会儿。
 2. **种花，等它开。** 点一块空地，可以选向日葵、玫瑰或茉莉。想只种花，就把小事留空。等地块闪光，再点一下就能收进篮子。如果把一件待办种了下去，完成同名待办也能让作物成熟。
 3. **给自己留一句话。** 点门廊旁的「心愿墙」，写一句 15 字以内的话。黑板会显示最新一条，旧留言可以点开回看。
 4. **看一会儿黄昏。** 点池塘，Milky 会在岸边陪你。想看窗灯亮起来，可以点「看黄昏」，也可以直接点「回家」。回家的路上天会慢慢暗下来，小猫会先到门口等你。

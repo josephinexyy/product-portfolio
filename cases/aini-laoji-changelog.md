@@ -1,6 +1,11 @@
 # 爱你老己 · 更新历史
 
-[在线试玩](https://josephinexyy.github.io/product-portfolio/garden/) · [下载离线版 v0.28.0](https://josephinexyy.github.io/product-portfolio/garden/aini-laoji-v0.28.0.zip) · [查看玩法](aini-laoji.md)
+[在线试玩](https://josephinexyy.github.io/product-portfolio/garden/) · [下载离线版 v0.29.0](https://josephinexyy.github.io/product-portfolio/garden/aini-laoji-v0.29.0.zip) · [查看玩法](aini-laoji.md)
+
+## v0.29.0 · 给 Milky 编花冠
+
+- 点猫开始，按任意顺序捡三朵花。两位都到场才计入，途中可以改道。花冠在本次打开的小院里保留。
+- 地面显示路线和落脚点，拖到空地也能走过去。沿小径回家或去池边时减少折返。
 
 ## v0.28.0 · 翻翻这周
 

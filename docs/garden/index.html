@@ -379,7 +379,7 @@ dialog .crop-buttons{margin-top:16px}
     <p id="cropHint">花可以单独种。填了一件小事，做完时还能催熟它。</p>
     <div class="crop-buttons"><button id="cropCancel" class="quiet-button">取消</button><button id="cropStart" class="primary">开始种下</button></div>
    </div>
-   <p id="sceneHelp" class="helper">点路面或草地走过去。点菜地播种，地块闪光时就能收获。</p>
+   <p id="sceneHelp" class="helper">点 Milky 摸摸它，一起捡花做花冠。点地面或拖动小人走路，点菜地播种和收获。</p>
    <div id="cropProgress" class="crop-progress" hidden><label for="growthMeter" id="growthLabel"></label><progress id="growthMeter" max="30" value="0"></progress></div>
    <div id="cropStatus" class="crop-status" role="status"></div>
   </div>
@@ -403,7 +403,7 @@ dialog .crop-buttons{margin-top:16px}
  </section>
  <div class="bottom"><span id="saveStatus" role="status">已保存在此浏览器</span><div class="import-tools"><button id="exportBtn" class="text-button">带走小院</button><button id="importBtn" class="text-button">恢复备份</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div></div>
  <details class="extras"><summary>小院设置与演示</summary><div class="extras-body"><div class="farm-settings"><label><input id="wander" type="checkbox" checked> 自己散步</label><label>步速 <select id="pace" aria-label="行走速度"><option value="22">更慢</option><option value="30">慢慢走</option><option value="42">轻快些</option></select></label></div><p>天气和外部事件用于原型演示，尚未连接飞书、Apple Watch 或薪资系统。记录留在当前浏览器；清理浏览器前请先带走备份。</p><div class="extras-actions"><button class="quiet-button" id="weatherBtn">换个天气</button><button class="quiet-button" id="meetingBtn">模拟会议</button><button class="quiet-button" id="salaryBtn">模拟工资</button><button class="quiet-button" id="heartBtn">模拟心率事件</button><button class="quiet-button" id="beforeRestoreBtn">下载恢复前备份</button></div><p style="margin-top:13px">其他目的地</p><div id="destinations" class="extras-actions"></div></div></details>
- <footer class="footer"><span>Josephine Xiang · v0.28.0</span><span>素材 · <a href="https://pixel-boy.itch.io/ninja-adventure-asset-pack">Pixel-Boy &amp; AAA</a> / Kenney / <a href="https://not-a-kappa-games.itch.io/farming-sim-character-base">The Game Smith</a> / <a href="https://revouger.itch.io/milky-cat">Revouger</a> / Yard Pixel</span></footer>
+ <footer class="footer"><span>Josephine Xiang · v0.29.0</span><span>素材 · <a href="https://pixel-boy.itch.io/ninja-adventure-asset-pack">Pixel-Boy &amp; AAA</a> / Kenney / <a href="https://not-a-kappa-games.itch.io/farming-sim-character-base">The Game Smith</a> / <a href="https://revouger.itch.io/milky-cat">Revouger</a> / Yard Pixel</span></footer>
 </main>
 <dialog id="gardenDialog" aria-labelledby="gardenTitle">
  <header class="dialog-header"><h2 id="gardenTitle">小菜园</h2><button type="button" id="gardenClose" class="quiet-button">回小院</button></header>
@@ -697,7 +697,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
     if(previous[end]<0)return [];
     const result=[to];let cur=end;while(cur!==start){result.push(point(cur));cur=previous[cur];}result.push(point(start));result.reverse();
     const simple=[];let last=from;
-    for(let i=0;i<result.length;){let n=i;while(n+1<result.length&&segmentClear(last,result[n+1]))n++;simple.push(result[n]);last=result[n];i=n+1;}
+    for(let i=0;i<result.length;){let n=result.length-1;while(n>i&&!segmentClear(last,result[n]))n--;simple.push(result[n]);last=result[n];i=n+1;}
     return simple;
   }
   function routeAlongYardTrail(from,zone){
@@ -707,6 +707,12 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
       const distance=(p.x-from.x)**2+(p.y-from.y)**2;
       if(distance<best){nearest=i;best=distance;}
     });
+    // Join ahead when the nearest stone would send us backwards.
+    while(nearest+1<trail.length){
+      const p=trail[nearest],q=trail[nearest+1];
+      if((from.x-p.x)*(q.x-p.x)+(from.y-p.y)*(q.y-p.y)<=0||!segmentClear(from,q))break;
+      nearest++;
+    }
     const join=route(from,trail[nearest]);
     return join.length?[...join,...trail.slice(nearest+1)]:route(from,trail.at(-1));
   }
@@ -1793,7 +1799,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    }
    game.bed=null;game.roomTarget=null;
    endNap();
-   game.scene=name;game.pending=null;game.zone='idle';game.actionTime=0;game.crop=-1;hero.path=[];hero.distance=0;cat.path=[];game.drag=null;hoverZone=null;
+   cancelMeeting();game.scene=name;game.pending=null;game.zone='idle';game.actionTime=0;game.crop=-1;hero.path=[];hero.distance=0;cat.path=[];game.drag=null;hoverZone=null;
    game.homePause=0;game.catDwell=4;
    closePlanting();$('cropStatus').textContent='';renderGrowth();
    $('gardenBtn').hidden=name!=='farm';$('leaveBtn').hidden=name==='farm';$('homeBtn').hidden=name!=='farm';$('findBtn').hidden=name!=='farm';$('wallBtn').hidden=name!=='farm';$('sceneName').textContent={farm:'我的小院',indoor:'回到小屋',village:'村里的会面'}[name];
@@ -1802,7 +1808,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    const descriptions={farm:'像素小院。点路面或草地可以走过去，靠近设施时会显示操作提示。',indoor:'小屋里有书桌、宽床、床头花瓶和一只奶油色猫。',village:'小人坐在村里的会议桌边。'};
    cv.setAttribute('aria-label',descriptions[name]);cv.classList.remove('room-interact','map-interact');
    hideHint();renderWeather();
-   $('sceneHelp').textContent={farm:'点路面或草地走过去。点菜地播种，地块闪光时就能收获。',indoor:ROOM_HELP,village:'散会后，可以在日记本里回看这次会面。'}[name];
+   $('sceneHelp').textContent={farm:'点 Milky 摸摸它，一起捡花做花冠。点地面或拖动小人走路，点菜地播种和收获。',indoor:ROOM_HELP,village:'散会后，可以在日记本里回看这次会面。'}[name];
    if(name==='farm'){
      hero.x=142;hero.y=205;game.dwell=6;
      if(leavingRoom)Object.assign(cat,{x:180,y:214,facing:'down'});
@@ -1919,7 +1925,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    if(zone==='work'){openGarden();return;}
    if(zone==='nap'&&game.zone==='nap'&&data.napStartedAt)return;
    endNap();
-   game.zone='idle';game.pending=zone;game.actionTime=0;game.crop=-1;endBreath();closePlanting();
+   cancelMeeting();game.zone='idle';game.pending=zone;game.actionTime=0;game.crop=-1;endBreath();closePlanting();
    const safe=F.nearestFree(hero);hero.x=safe.x;hero.y=safe.y;
    hero.path=zone==='home'||zone==='pond'?F.routeAlongYardTrail(hero,zone):F.route(hero,F.ZONES[zone].stand);
    game.dwell=6;
@@ -1932,9 +1938,85 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    else if(zone==='nap')cat.path=F.route(cat,F.NAP_CAT);
    setStatus({home:'沿着小径回家',pond:'沿着踏脚石走去池边'}[zone]||'慢慢走向'+F.ZONES[zone].label);
  }
+ // A short, optional outing. Only credit a stop once both walkers are there.
+ const blooms=[
+   {x:95,y:260,color:'#ffadb1',note:'Milky 打了个喷嚏，胡须上沾着花粉。'},
+   {x:283,y:215,color:'#fff6cd',note:'一朵小白花，刚好藏在耳朵后面。'},
+   {x:450,y:262,color:'#ffd15c',note:'小黄花晃了晃，猫爪也跟着晃了晃。'}
+ ];
+ const picked=new Set();
+ let outing=false,meeting=null,hearts=0;
+ function cancelMeeting(){
+   if(meeting){cat.path=[];game.catDwell=3;}
+   meeting=null;
+ }
+ function meet(index){
+   const flower=blooms[index];
+   const goal=flower||cat;
+   const side=[-26,26].map(dx=>({x:goal.x+dx,y:goal.y}))
+     .concat([-26,26].map(dy=>({x:goal.x,y:goal.y+dy})))
+     .filter(p=>F.segmentClear(p,goal))
+     .sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];
+   if(!side){say('等 Milky 走出来一点，再摸摸它吧。');return;}
+   const hp=F.route(hero,flower||side),cp=flower?F.route(cat,side):[];
+   if(!hp.length||(flower&&!cp.length))return;
+   stopAction();
+   meeting={index};hero.path=hp;cat.path=cp;
+   setStatus(flower?'和 Milky 一起去捡花':'走过去摸摸 Milky');
+ }
+ function settleMeeting(){
+   const {index}=meeting;
+   meeting=null;game.dwell=8;game.catDwell=7;hearts=2.5;
+   hero.facing=cat.x<hero.x?'left':'right';
+   cat.facing=cat.x<hero.x?'right':'left';
+   if(index<0){
+     outing=true;
+     say(picked.size===3?'呼噜噜……花冠还在呢。':'呼噜噜……点草地上闪光的花，一起做个花冠吧。');
+   }else{
+     picked.add(index);
+     say(picked.size===3?'编好了！Milky 戴着花冠，快留张照片吧。':blooms[index].note);
+   }
+   setStatus(picked.size===3?'Milky 的花冠 · 已戴好':'一起捡花 · '+picked.size+'/3');
+ }
+ function drawTrail(){
+   if(game.drag)return;
+   let a=hero,gap=9;
+   for(const b of hero.path){
+     const d=Math.hypot(b.x-a.x,b.y-a.y);
+     for(;gap<d;gap+=12)A.oval(a.x+(b.x-a.x)*gap/d,a.y+(b.y-a.y)*gap/d,2,1,'#fff4cb');
+     gap-=d;a=b;
+   }
+   if(hero.path.length){
+     A.oval(a.x,a.y,7,4,'#705631');A.oval(a.x,a.y,6,3,'#fff4cb');A.oval(a.x,a.y,4,2,'#97ae62');
+   }
+ }
+ function blossom(x,y,color,s){
+   const dot=(i,j,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+i*s),Math.round(y+j*s),s,s);};
+   for(const [i,j] of [[0,-1],[1,0],[0,1],[-1,0]]){dot(i,j+0.5,'#87563e');dot(i,j,color);}
+   dot(0,0,'#cc772f');
+ }
+ function drawOuting(){
+   ctx.save();
+   if(outing)blooms.forEach((b,i)=>{
+     if(picked.has(i))return;
+     const y=b.y-7+(motion?.matches?0:Math.round(2*Math.sin(game.time*3+i)));
+     A.oval(b.x,b.y+2,9,3,'#54734099');
+     blossom(b.x-2,y-2,b.color,5);
+     A.line(b.x+8,y-9,b.x+14,y-9,'#fffddd',2);
+     A.line(b.x+11,y-12,b.x+11,y-6,'#fffddd',2);
+   });
+   if(hearts>0){
+     const y=cat.y-43-(motion?.matches?0:Math.round((2.5-hearts)*5));
+     ctx.fillStyle='#e86c71';
+     ['0110110','1111111','1111111','0111110','0011100','0001000'].forEach((row,j)=>[...row].forEach((v,i)=>{
+       if(v==='1')ctx.fillRect(Math.round(cat.x)-7+i*2,Math.round(y)+j*2,2,2);
+     }));
+   }
+   ctx.restore();
+ }
  function walkToPoint(point){
    const path=F.route(hero,point);
-   if(!path.length)return;
+   if(!path.length){say("换个落脚点试试。");return;}
    stopAction();
    hero.path=path;
    setStatus('在小院里走走');
@@ -1971,7 +2053,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    if(!F.plantCrop(data,index,text,kind)){closePlanting();openGarden(index);return;}
    closePlanting();endNap();endBreath();
    $('cropStatus').textContent='';
-   Object.assign(game,{zone:'work',pending:null,crop:index,actionTime:0});
+   cancelMeeting();Object.assign(game,{zone:'work',pending:null,crop:index,actionTime:0});
    hero.path=F.route(hero,F.cropStand(index));
    setStatus('种下了'+(text?'「'+text+'」':F.CROP_NAMES[kind]));
    const checked=data.todos.find(t=>t.done&&t.text.trim()===data.crops[index].text);
@@ -1980,7 +2062,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    save();renderStats();
  }
  function stopAction(){
-   if(game.drag)cancelDrag();endNap();game.zone='idle';game.pending=null;game.crop=-1;game.actionTime=0;endBreath();hero.path=[];game.dwell=8;closePlanting();setStatus('已停下');
+   cancelMeeting();if(game.drag)cancelDrag();endNap();game.zone='idle';game.pending=null;game.crop=-1;game.actionTime=0;endBreath();hero.path=[];game.dwell=8;closePlanting();setStatus('已停下');
  }
  function advance(o,speed,dt){
    let budget=speed*dt;
@@ -2026,6 +2108,15 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
      return;
    }
    if(game.scene!=='farm')return;
+   hearts=Math.max(0,hearts-dt);
+   if(meeting){
+     if(!game.drag){
+       advance(hero,data.pace*1.4,dt);
+       advance(cat,data.pace*1.55,dt);
+       if(!hero.path.length&&!cat.path.length)settleMeeting();
+     }
+     return;
+   }
    const goingHome=game.pending==='home',byPond=game.pending==='pond'||game.zone==='pond';
    const byHammock=game.pending==='nap'||game.zone==='nap';
    if(goingHome||byPond||byHammock){
@@ -2065,7 +2156,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
  function drawFarm(){
    A.base();A.pondRipples(game.time,motion?.matches);A.porch();
    A.field(data.crops,plantPlot>=0?plantPlot:game.crop);
-   A.catBed(F.NAP_CAT.x,F.NAP_CAT.y+9);
+   drawTrail();A.catBed(F.NAP_CAT.x,F.NAP_CAT.y+9);
    const catNapping=game.zone==='nap'&&!cat.path.length&&Math.hypot(cat.x-F.NAP_CAT.x,cat.y-F.NAP_CAT.y)<.5;
    const items=[
      {y:176,draw:()=>A.cottage(142,176)},{y:198,draw:()=>A.well(365,198)},{y:214,draw:()=>A.restroom(555,214)},
@@ -2081,7 +2172,13 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
      {y:228,draw:()=>A.tree(64,228)},{y:159,draw:()=>A.tree(615,159)},
      {y:158,draw:()=>A.tree(401,158,'shade')},
      {y:215,draw:()=>A.bowl(416,215)},
-     {y:cat.y,draw:()=>A.cat(cat.x,cat.y,cat.path.length?'walk':catNapping?'sleep':'idle',game.time,cat.facing,catNapping,cat.distance)}
+     {y:cat.y,draw:()=>{A.cat(cat.x,cat.y,cat.path.length?'walk':catNapping?'sleep':'idle',game.time,cat.facing,catNapping,cat.distance);
+       if(!catNapping&&picked.size===3){
+         ctx.save();
+         blooms.forEach((b,i)=>blossom(cat.x-6+i*5+(cat.facing==="left"?-4:cat.facing==="right"?4:0),cat.y-25+Math.abs(i-1)*2,b.color,2));
+         ctx.restore();
+       }
+     }}
    ];
    data.crops.forEach((c,i)=>items.push({y:306+Math.floor(i/4)*32,draw:()=>A.crop(i,c)}));
    const hidden=(game.zone==='nap'||game.zone==='toilet')&&!hero.path.length&&!game.drag?.moved;
@@ -2090,6 +2187,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    A.weather(data.weather,game.time);
    A.yardDusk(game.light,motion?.matches?0:game.time);
    data.crops.forEach((crop,i)=>{if(crop.stage===4)A.cropReady(i,game.time);});
+   drawOuting();
    if(hoverZone){const z=F.ZONES[hoverZone];ctx.save();ctx.strokeStyle='#faf0ce';ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.strokeRect(z.box[0],z.box[1],z.box[2],z.box[3]);ctx.restore();}
    if(game.focusHero>0||game.drag){A.oval(hero.x,hero.y+2,12,5,'#f7edd299');A.line(hero.x,hero.y-43,hero.x,hero.y-37,'#fff3cf',2);A.line(hero.x-3,hero.y-40,hero.x,hero.y-37,'#fff3cf');A.line(hero.x+3,hero.y-40,hero.x,hero.y-37,'#fff3cf');}
  }
@@ -2143,6 +2241,11 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    const onSleeper=sleeping&&p.x>=89&&p.x<=152&&p.y>=283&&p.y<=331;
    if(!onSleeper&&F.inside(p,F.WALL)){e.preventDefault();openWall();return;}
    if(game.zone==='toilet'&&!hero.path.length)return;
+   if(!sleeping&&!game.drag){
+     const index=outing?blooms.findIndex((b,i)=>!picked.has(i)&&Math.hypot(p.x-b.x,p.y-b.y+7)<18):-1;
+     if(index>=0){e.preventDefault();meet(index);return;}
+     if(Math.hypot(p.x-cat.x,p.y-cat.y+9)<15){e.preventDefault();meet(-1);return;}
+   }
    if(!onSleeper&&(sleeping||Math.abs(p.x-hero.x)>16||p.y<hero.y-39||p.y>hero.y+7)){
      const plot=F.plotAt(p);
      if(plot>=0){e.preventDefault();selectPlot(plot);return;}
@@ -2171,7 +2274,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    if(Math.hypot(p.x-d.start.x,p.y-d.start.y)>4)d.moved=true;
    if(!d.moved)return;
    hero.x=Math.max(15,Math.min(625,p.x+d.offset.x));hero.y=Math.max(115,Math.min(380,p.y+d.offset.y));
-   hoverZone=F.zoneAt({x:hero.x,y:hero.y});$('hint').hidden=false;$('hint').textContent=hoverZone?'松手 · '+F.ZONES[hoverZone].label:d.sleeping?'松手，下吊床':'松手回到原来的位置';e.preventDefault();
+   hoverZone=F.zoneAt({x:hero.x,y:hero.y});$('hint').hidden=false;$('hint').textContent=hoverZone?'松手 · '+F.ZONES[hoverZone].label:d.sleeping?'松手，下吊床':'松手走到这里';e.preventDefault();
  });
  cv.addEventListener('pointerup',e=>{
    if(!game.drag||game.drag.id!==e.pointerId)return;
@@ -2185,7 +2288,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    // Picking up is a gesture; destinations are reached by walking from the pickup point.
    hero.x=d.origin.x;hero.y=d.origin.y;
    if(z==='work'&&plot>=0)selectPlot(plot);
-   else if(z)go(z);else if(d.sleeping){stopAction();hero.path=F.route(hero,F.nearestFree(scenePoint(e)));setStatus('下吊床，走一走');}else{hero.path=d.path;say('这里先不做事，回到刚才的位置。');}
+   else if(z)go(z);else if(d.sleeping){stopAction();hero.path=F.route(hero,F.nearestFree(scenePoint(e)));setStatus('下吊床，走一走');}else walkToPoint(F.nearestFree(scenePoint(e)));
  });
  cv.addEventListener('pointercancel',cancelDrag);cv.addEventListener('lostpointercapture',()=>{if(game.drag)cancelDrag();});
  window.addEventListener('blur',cancelDrag);window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('dialog[open]'))return;if(game.breathing!==null){endBreath('已结束呼吸。');return;}cancelDrag();if(plantPlot>=0)closePlanting();else if(game.zone==='work')stopAction();}});

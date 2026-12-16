@@ -1,9 +1,9 @@
 const T=THREE,camera=new T.PerspectiveCamera(25,2,.05,80),scene=new T.Scene
 camera.up.set(0,0,1)
 let renderer,sun,ambient,bulb,theta=.245,pitch=.29
-function project(){camera.updateMatrixWorld();position(v=>{let p=new T.Vector3(...v).project(camera);return [50+50*p.x,50-50*p.y]})}
+function project(){camera.updateMatrixWorld();alignScreens();position(v=>{let p=new T.Vector3(...v).project(camera);return [50+50*p.x,50-50*p.y]})}
 function init(){
-renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(1680,840,false);renderer.setClearColor(0xe0dace);frame.insertBefore(renderer.domElement,toast);renderer.domElement.style.opacity='0';renderer.domElement.style.transition='opacity .32s';renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(1680,840,false);renderer.setClearColor(0xe0dace);frame.insertBefore(renderer.domElement,deskScreens[0].el);renderer.domElement.style.opacity='0';renderer.domElement.style.transition='opacity .32s';renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 let shapes={},materials={}
 for(let [id,col,m] of items){
 if(!shapes[id]){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(geo[id][0],3));g.setIndex(geo[id][1]);g.computeVertexNormals();shapes[id]=g}
@@ -15,7 +15,7 @@ ambient=new T.HemisphereLight(0xfff6ec,0xc3afa0,2);ambient.position.set(0,0,4);s
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const strip=document.createElement('canvas'),ctx=strip.getContext('2d',{alpha:false})
-strip.width=1024;strip.height=512;strip.style.opacity='0';frame.insertBefore(strip,toast)
+strip.width=1024;strip.height=512;strip.style.opacity='0';frame.insertBefore(strip,deskScreens[0].el)
 const sequences=Array.from({length:49},(_,i)=>i===0?'day.webp':i===48?'side.webp':'motion/'+String(i).padStart(2,'0')+'.webp')
 let cache=[],running=false,t=0,target=0,velocity=0,last=0,dim=0,ready=false,extra=0,pending=false,blocked=false
 async function load(i){
@@ -24,8 +24,8 @@ async function load(i){
 }
 async function prepare(){
  try{
- await Promise.all([0,48,49].map(load))
- let queue=Array.from({length:47},(_,i)=>i+1)
+ await load(0); await Promise.all([48,49].map(load)); if(pending)wake()
+ let queue=Array.from({length:47},(_,i)=>i+1).sort((a,b)=>(b&-b)-(a&-a))
  await Promise.all(Array.from({length:5},async()=>{while(queue.length)await load(queue.shift())}))
  ready=true;wake()
  }catch(e){blocked=true;wake()}
@@ -38,9 +38,11 @@ function reflect(){
 }
 function showFrame(){
  let n=t*48,lo=Math.floor(n),hi=Math.min(48,lo+1)
- if(ready&&!live){
+ if(!blocked&&cache[0]&&cache[48]&&cache[49]&&!live){
+  while(!cache[lo])lo--
+  while(!cache[hi])hi++
   ctx.drawImage(cache[lo],0,0,strip.width,strip.height)
-  if(n>lo){ctx.globalAlpha=n-lo;ctx.drawImage(cache[hi],0,0,strip.width,strip.height)}
+  if(n>lo){ctx.globalAlpha=(n-lo)/(hi-lo);ctx.drawImage(cache[hi],0,0,strip.width,strip.height)}
   if(dim>0){ctx.globalAlpha=dim;ctx.drawImage(cache[49],0,0,strip.width,strip.height)}
   ctx.globalAlpha=1
   const still=!live&&(t===0||t===1)&&(dim===1||dim===0)&&!drag
@@ -49,7 +51,7 @@ function showFrame(){
    if(photo.getAttribute('src')!==src)photo.src=src
    strip.style.transition='opacity .16s';strip.style.opacity='0'
   }else{strip.style.transition='none';strip.style.opacity='1'}
- }else if(blocked){photo.src=night?'night.webp':side?'side.webp':'day.webp'}
+ }else if(blocked){strip.style.opacity='0';photo.src=night?'night.webp':side?'side.webp':'day.webp'}
  let a=Math.atan(.25)*(1-t)-Math.atan(.6)*t,rad=Math.hypot(6,1.5)*(1-t)+Math.hypot(5,3)*t
  camera.fov=360/Math.PI*Math.atan(9/(41-4*t));camera.position.set(rad*Math.sin(a),-rad*Math.cos(a),2.63+t*.25+extra);camera.lookAt(0,0,.79-.1*t)
  camera.updateProjectionMatrix();project()
@@ -57,19 +59,30 @@ function showFrame(){
   sun.intensity=2.2-dim*2;ambient.intensity=2-dim*1.5;bulb.intensity=.37+2*dim;renderer.render(scene,camera)
  }
 }
+// Time-based Hermite easing. A reversal inherits the velocity of the previous move.
+let move=null
 function tick(now){
- let dt=Math.max(.001,Math.min(.45,(now-last)/1000));last=now
+ const dt=Math.max(.001,(now-last)/1000);last=now
  let dest=night?0:target
  if(!night&&dim>.001&&dest>0)dest=0
- const instant=reduced.matches||blocked
- if(instant){t=target;velocity=0;dim=+night;extra=0}
+ if(reduced.matches||blocked){t=target;velocity=0;dim=+night;extra=0;move=null}
  else{
-  const k=drag?34:10,d=t-dest,term=velocity+k*d,fall=Math.exp(-k*dt)
-  t=dest+(d+term*dt)*fall;velocity=(velocity-k*term*dt)*fall
-  if(t<0||t>1){t=T.MathUtils.clamp(t,0,1);velocity=0}
-  if(Math.abs(t-dest)<.002&&Math.abs(velocity)<.022){t=dest;velocity=0}
+  if(drag?.moved){
+   t+=(dest-t)*(1-Math.exp(-42*dt));velocity=0;move=null
+   if(Math.abs(dest-t)<.0005)t=dest
+  }else if(t!==dest||velocity){
+   if(!move||move.to!==dest){
+    const duration=300+570*Math.abs(dest-t)
+    move={start:now-Math.min(dt*1000,30),duration,from:t,to:dest,v:velocity*duration/1000}
+   }
+   const {start,duration,from,to,v}=move
+   const u=Math.min(1,(now-start)/duration)
+   t=THREE.MathUtils.clamp(from+(to-from)*u*u*(3-2*u)+v*u*(1-u)*(1-u),0,1)
+   velocity=((to-from)*6*u*(1-u)+v*(1-u)*(1-3*u))*1000/duration
+   if(u>=1){t=dest;velocity=0;move=null}
+  }else move=null
   const aim=night&&t===0?1:0
-  dim+=(aim-dim)*(1-Math.exp(-dt*10));if(Math.abs(dim-aim)<.01)dim=aim
+  dim+=(aim-dim)*(1-Math.exp(-dt*11));if(Math.abs(dim-aim)<.01)dim=aim
   if(!live){extra*=Math.exp(-dt*15);if(Math.abs(extra)<.002)extra=0}
  }
  showFrame()
@@ -79,7 +92,7 @@ function tick(now){
 }
 function wake(){
  pending=true;reflect()
- if((!ready&&!blocked)||running)return
+ if((!blocked&&!(cache[0]&&cache[48]&&cache[49]))||running)return
  last=performance.now();running=true;requestAnimationFrame(tick)
 }
 angle.onclick=()=>{night=false;side=!side;target=+side;wake()}
@@ -98,7 +111,7 @@ orbit.onclick=()=>{
 let suppress=false
 frame.addEventListener('click',e=>{if(suppress&&e.detail){e.stopImmediatePropagation();e.preventDefault()}},true)
 frame.onpointerdown=e=>{
- if(e.button!==0||drag)return
+ if(e.button!==0||drag||opening)return
  suppress=false;drag={x:e.clientX,y:e.clientY,t,h:extra,id:e.pointerId,moved:false}
 }
 frame.onpointermove=e=>{
@@ -118,4 +131,4 @@ function release(e){
 frame.onpointerup=frame.onpointercancel=release
 frame.onpointerleave=e=>{if(!drag?.moved)release(e)}
 strip.style.pointerEvents='none'
-showFrame();reflect();prepare()
+deskW=frame.clientWidth;deskH=frame.clientHeight;showFrame();reflect();prepare()

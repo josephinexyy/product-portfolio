@@ -1,0 +1,86 @@
+// Project both device displays from the same world coordinates as the camera.
+const deskScreens = [
+ {w:1180,h:710,origin:[-1.153,.436,1.135],u:[1.686,0,0],v:[0,0,-1.016]},
+ {w:640,h:400,origin:[-2.142,-.476,.191],u:[.544,0,0],v:[0,-.388,0]}
+]
+const viewer=document.createElement('div')
+viewer.id='viewer'
+viewer.hidden=true
+viewer.innerHTML='<nav><button id="homeBtn">← Studio</button><span></span><a target="_blank" rel="noopener">Open separately ↗</a></nav><div class="waiting">Opening…</div>'
+document.body.append(viewer)
+const backBtn=viewer.querySelector('button')
+let active=-1,returnFocus,deskW=0,deskH=0,opening=false
+function fitDesk(){
+ deskW=frame.clientWidth;deskH=frame.clientHeight
+ if(typeof camera!=='undefined')alignScreens()
+}
+function alignScreens(){
+ const proj=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+ deskScreens.forEach(s=>{
+ const vec=(a,w)=>new THREE.Vector4(...a,w).applyMatrix4(proj)
+ const a=vec(s.origin,1),b=vec(s.u,0).multiplyScalar(1/s.w),d=vec(s.v,0).multiplyScalar(1/s.h)
+ const col=p=>[(p.x+p.w)*deskW/(2*a.w),(p.w-p.y)*deskH/(2*a.w),0,p.w/a.w]
+ s.matrix=[...col(b),...col(d),0,0,1,0,...col(a)]
+ if(!s.zoom)s.el.style.transform='matrix3d('+s.matrix.join(',')+')'
+ })
+}
+deskScreens.forEach((s,i)=>{
+ const el=s.el=document.createElement('iframe')
+ el.className='preview';el.width=s.w;el.height=s.h;el.inert=true;el.tabIndex=-1
+ el.title=cards[i][0]+' preview';el.setAttribute('sandbox','allow-scripts')
+ el.style.opacity='0';el.onload=()=>{el.style.opacity='1'};el.src=i?'garden-screen.html':'billing-screen.html'
+ frame.insertBefore(el,toast)
+ const light=on=>{if(!s.zoom)el.classList.toggle('lit',on)}
+ for(const ev of ['pointerenter','focus'])buttons[i].addEventListener(ev,()=>light(true))
+ for(const ev of ['pointerleave','blur'])buttons[i].addEventListener(ev,()=>light(false))
+})
+const resizeDesk=new ResizeObserver(fitDesk);resizeDesk.observe(frame)
+function fly(s,forward){
+ if(reduced.matches)return Promise.resolve()
+ const box=frame.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight
+ const full=[w/s.w,0,0,0,0,(h-50)/s.h,0,0,0,0,1,0,-box.left,50-box.top,0,1]
+ s.zoom=true;frame.parentElement.classList.add('expanding');s.el.classList.add('zoom')
+ return new Promise(resolve=>{
+  let start=performance.now()
+  function step(now){
+   const t=Math.max(0,Math.min(1,(now-start)/(forward?560:420)))
+   let p=t*t*(3-2*t);if(!forward)p=1-p
+   s.el.style.transform='matrix3d('+full.map((n,j)=>s.matrix[j]*(1-p)+p*n).join(',')+')'
+   if(t<1)requestAnimationFrame(step);else resolve()
+  }
+  requestAnimationFrame(step)
+ })
+}
+function endFlight(s){
+ s.zoom=false;s.el.classList.remove('zoom','lit');frame.parentElement.classList.remove('expanding');alignScreens()
+}
+function projectURL(i){return cards[i][4]}
+async function launch(i){
+ if(active!==-1||opening)return
+ opening=true;active=i;returnFocus=document.activeElement
+ if(frame.getBoundingClientRect().bottom<60||frame.getBoundingClientRect().top>innerHeight)frame.scrollIntoView({block:'center'})
+ document.body.classList.add('viewing'); document.querySelector('main').inert=true
+ const s=deskScreens[i],url=projectURL(i)
+ viewer.querySelector('span').textContent=cards[i][0]
+ viewer.querySelector('a').href=url
+ const app=document.createElement('iframe')
+ app.title=cards[i][0];app.src=url;app.allow='fullscreen';app.onload=()=>{app.classList.add('loaded');viewer.querySelector('.waiting').hidden=true}
+ viewer.querySelector('.waiting').hidden=false;viewer.append(app)
+ history.pushState({studioApp:i},'',i?'#garden':'#invoice')
+ await fly(s,true)
+ if(active!==i)return
+ viewer.hidden=false;document.querySelector('main').inert=true;backBtn.focus({preventScroll:true})
+ endFlight(s);opening=false
+}
+async function returnHome(){
+ if(active<0)return
+ const s=deskScreens[active];active=-1;opening=true
+ viewer.hidden=true;document.querySelector('main').inert=false
+ viewer.querySelector('iframe')?.remove()
+ await fly(s,false);endFlight(s)
+ document.body.classList.remove('viewing');opening=false
+ returnFocus?.focus({preventScroll:true})
+}
+backBtn.onclick=()=>{if(history.state?.studioApp!=null)history.back();else returnHome()}
+addEventListener('popstate',e=>{if(e.state?.studioApp!=null)launch(e.state.studioApp);else returnHome()})
+addEventListener('keydown',e=>{if(active!==-1&&e.key==='Escape')backBtn.click()})

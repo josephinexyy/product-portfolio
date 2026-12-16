@@ -1,0 +1,65 @@
+<!doctype html><html lang="en-AU"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Josephine Xiang — Product & Interaction</title>
+<style>
+@font-face{font-family:D;src:url(DMSans_400Regular.ttf)}@font-face{font-family:B;src:url(BodoniModa_400Regular_Italic.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#24241e;font:16px D,Arial,sans-serif}main{width:92%;max-width:1660px;margin:auto}header,footer,nav,.bar,.row{display:flex;align-items:center;gap:24px}header{padding:3.1vh 0;justify-content:space-between}h1,h2,p{margin:0}h1 em{margin-left:.08em}h1{font:normal clamp(38px,5vw,94px)/1 D;letter-spacing:-.073em}em{font:normal 1.07em/1 B;letter-spacing:-.07em}button,a{font:inherit;text-decoration:none;border:0;color:inherit;background:none;cursor:pointer;padding:0}button:hover,a:hover{color:#b73e1d}header p{line-height:1.3;font-size:15px}small{font:13px D,Arial,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums}figure{margin:0;position:relative;isolation:isolate;overflow:hidden;background:#ded6c9;touch-action:pan-y}#frame{position:relative;aspect-ratio:2;width:100%;user-select:none}#photo,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#photo{object-fit:cover}#toast{position:absolute;left:5%;top:18%;background:#fff9ed;padding:12px 20px;font:20px D;pointer-events:none;box-shadow:0 6px 14px #0001}#toast:empty{display:none}.hit{position:absolute;transform:translate(-50%,-50%);border-radius:16%}.hit span{position:absolute;opacity:0;transition:.18s;bottom:85%;left:50%;transform:translateX(-50%);color:white;background:#25251f;padding:7px 12px;white-space:nowrap;font-size:14px;border-radius:3px}.hit:is(:focus-visible,:hover) span{opacity:1}.bar{justify-content:space-between;padding:14px 0;font-size:14px}.bar div{display:flex;gap:20px}.bar small{color:#716d64}.row{border-top:1px solid #aba99f;display:grid;grid-template-columns:repeat(3,1fr);gap:0}.row button{text-align:left;display:flex;align-items:baseline;gap:1.1vw;padding:20px 0;font-size:clamp(20px,2.1vw,38px);letter-spacing:-.045em}.row button+button{padding-left:2vw;border-left:1px solid #aba99f}.row small{color:#b73e1d}.row button:after{content:'→';margin-left:auto;margin-right:2vw}dialog{border:0;background:#f8f7f2;color:inherit;width:min(94%,780px);padding:0}dialog::backdrop{background:#231f1ba8}article{display:grid;grid-template-columns:44% 56%}aside{background-repeat:no-repeat;min-height:410px}section{padding:62px 9% 38px}section small{color:#b33d18}section p{line-height:1.5;margin:18px 0}h2{font:normal 46px/.98 D;letter-spacing:-.06em;margin:24px 0}#exit{position:absolute;right:12px;top:10px;width:35px;height:35px;background:#f8f7f2;border-radius:50%;font-size:25px}.go{background:#24241e;color:white;display:inline-block;padding:13px 18px;margin:8px 0}.go:hover{background:#a2371b;color:white}.link{display:block;font-size:14px;margin-top:12px;text-decoration:underline;text-underline-offset:4px}input{width:100%;accent-color:#ad3916}output{display:block;margin:8px 0;font-size:17px}footer{justify-content:space-between;padding:20px 0;border-top:1px solid #aba99f;font-size:14px}
+@media(min-width:900px) and (min-aspect-ratio:1.6){main{width:min(92%,144vh)}header{padding:2vh 0}.row button{padding:12px 0}}
+@media(max-width:760px){header{flex-wrap:wrap;gap:14px}header p{order:3;width:100%}header p br{display:none}nav{gap:12px;font-size:14px}h1{font-size:8.2vw}#frame{width:127%;margin-left:-13.5%}.bar small{display:none}.bar{font-size:13px}.row{display:block}.row button,.row button+button{padding:13px 0;width:100%;gap:20px;border:0;border-bottom:1px solid #ccc}article{display:block}aside{min-height:180px}section{padding:24px}h2{margin:12px 0;font-size:36px}footer{border:0}#toast{left:22%;font-size:17px}.hit span{display:none}}
+button,input,output,a{font-family:D,Arial,sans-serif}h2{font-size:clamp(32px,4vw,45px);letter-spacing:-.05em}section p{max-width:34ch;line-height:1.52}small,.bar,footer,.link{font-size:14px;letter-spacing:-.01em}header p{line-height:1.38}.go,.link,.bar button,nav button,nav a{transition:color .2s,background .2s}.row button{letter-spacing:-.035em}.row button:after{transition:transform .24s}.row button:hover:after{transform:translateX(5px)}
+#frame{cursor:grab}#frame.moving{cursor:grabbing}#frame.moving .hit{pointer-events:none}#frame .hit{touch-action:pan-y}#frame canvas{inset:0}#toast{z-index:2;cursor:default}.hit{z-index:1}#hint{font-size:14px;color:#67665f}#angle{min-width:76px}#dusk{min-width:36px}
+#panel.power{width:min(94vw,940px)}.power article{display:block}.power aside{min-height:0;aspect-ratio:2;background-size:cover;position:relative}.power section{padding:22px 4% 30px}.power #exit{z-index:2}.power h2{font-size:34px;margin:4px 0 6px}.power p{margin:0;font-size:15px;max-width:none}.summary{display:flex;justify-content:space-between;align-items:center;gap:10px}.summary output{font-size:clamp(16px,2vw,24px);letter-spacing:-.03em}.ports{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:18px}label,.summary,output{font-variant-numeric:tabular-nums}.ports label{border-top:1px solid #cec9be;padding-top:10px;font-size:14px}.ports output{float:right;margin:0;font-size:14px}.ports input{display:block;margin:10px 0;cursor:ew-resize}.power svg{width:100%;position:absolute;inset:0;font-family:D,Arial,sans-serif}.power small{color:#974125}.power #restore{margin-top:6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}dialog{max-height:94dvh}dialog[open]{animation:reveal .22s ease-out}@keyframes reveal{from{opacity:0;transform:translateY(8px)}}@media(max-width:760px){#hint{display:none}.bar{justify-content:flex-end}.ports{grid-template-columns:repeat(2,1fr);gap:14px}.power section{padding:20px}.power h2{font-size:28px}.power small{font-size:12px}header p{font-size:15px}#frame{width:118%;margin-left:-9%}.power #exit{top:6px;right:6px}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}*{transition:none!important}}
+</style>
+<main><header><h1>Josephine <em>Xiang</em></h1><p>I design consumer electronics<br> and build software and games.</p><nav><button onclick="openCard(3)">About</button><a href="https://github.com/josephinexyy">GitHub</a></nav></header>
+<figure><div id=frame><img id=photo alt="A walnut desk with a handheld console, laptop and charging station" src=day.webp draggable=false><div id=toast></div></div></figure>
+<div class=bar><small>Selected work</small><span id=hint>Drag to explore</span><div><button id=orbit>Rotate</button><button id=angle>Side view</button><button id=dusk>Dusk</button></div></div>
+<div class=row><button onclick="openCard(0)"><small>01</small>Invoice Workspace</button><button onclick="openCard(1)"><small>02</small>Aini Laoji</button><button onclick="openCard(2)"><small>03</small>VOLT 300</button></div>
+<footer><button onclick="openCard(4)">Design notes →</button><small id=time></small></footer></main>
+<dialog id=panel aria-labelledby=heading><button id=exit aria-label="Close" onclick="panel.close()">×</button><article><aside id=art></aside><section id=info></section></article></dialog>
+<script>
+const root='https://josephinexyy.github.io/product-portfolio/',cases='https://github.com/josephinexyy/product-portfolio/blob/main/cases/'
+const cards=[
+['Invoice Workspace','01 / Software','Create an invoice and record a payment. Each invoice keeps the client details you used when you issued it.','Try the demo',root+'billing/?demo=1','local-billing-workspace','47% 60%'],
+['Aini Laoji','02 / Game','Take a break in a pixel garden. Pick three flowers with Milky and weave them into a crown.','Play the game',root+'garden/','aini-laoji','0% 94%'],
+['VOLT 300','03 / Hardware concept','Three USB-C ports and a dedicated cloverleaf port.','','','','50% 50%'],
+['Josephine Xiang','About','I work in consumer electronics. I also build small tools and games around everyday routines, from sending invoices to taking a break.','Visit GitHub','https://github.com/josephinexyy','','10% 10%'],
+['Design notes','Selected essays in Chinese','', '', '', '', '99% 90%']]
+function openCard(i){
+ const [title,tag,desc,cta,url,file,pos]=cards[i]
+ panel.classList.toggle('power',i===2)
+ art.replaceChildren()
+ art.style.backgroundImage=i===2?'url(detail.webp)':'url(day.webp)'
+ art.style.backgroundSize=i===2?'cover':'auto '+(innerWidth<=760?'200%':'115%')
+ art.style.backgroundPosition=pos
+ info.innerHTML='<small>'+tag+'</small><h2 id="heading">'+title+'</h2>'+(desc?'<p>'+desc+'</p>':'')
+ if(i===3)info.innerHTML+='<p>University of Sydney<br>Marketing and business analytics<br>Data analytics and economics</p>'
+ if(url)info.innerHTML+='<a class="go" href="'+url+'">'+cta+' →</a>'
+ if(file)info.innerHTML+='<a class="link" href="'+cases+file+'.md">Read the design notes in Chinese</a>'
+ if(i===4)info.innerHTML+='<a class="link" href="'+cases+'local-billing-workspace.md">Which address belongs on an old invoice?</a><a class="link" href="'+cases+'aini-laoji.md">How can a game reflect my daily routine?</a>'
+ if(i===2)powerDemo()
+ panel.showModal();panel.scrollTop=0
+}
+function powerDemo(){
+ const presets=[45,20,15,60],names=['USB-C 1','USB-C 2','USB-C 3','Device']
+ art.innerHTML=`<svg viewBox="0 0 1360 680" aria-hidden="true"><g transform="matrix(1 .165 -.055 1 222 330)"><rect x="-4" width="286" height="132" fill="#19191b"/><text id="lcd" x="9" y="82" font-size="90" fill="#f6f7fa">140</text><text x="235" y="90" fill="#ff995a" font-size="31">W</text></g><g transform="matrix(1 .18 -.04 1 243 462)"><rect width="251" height="34" fill="#181819"/><path id="meter" d="M9 17H244" stroke="#ff995a" stroke-width="15" stroke-dasharray="5 4"/></g></svg>`
+ info.innerHTML=`<div class="summary"><div><small>03 / Hardware concept</small><h2 id="heading">VOLT 300</h2></div><output id="remaining" aria-live="polite"></output></div><p>Three USB-C ports share 300 W with a cloverleaf power port for a compatible monitor or laptop.</p><div class="ports">${presets.map((v,i)=>`<label>${names[i]}<output>${v} W</output><input type="range" min="0" max="140" value="${v}" step="5" aria-label="${names[i]} power in watts"></label>`).join('')}</div><div class="summary"><small>Illustrative loads only · Device compatibility varies</small><button id="restore">Reset</button></div>`
+ const ports=[...info.querySelectorAll('input')]
+ function update(el){
+  let rest=ports.reduce((acc,p)=>acc+(p===el?0:+p.value),0)
+  el.value=Math.min(+el.value,300-rest)
+  const total=rest+Number(el.value)
+  ports.forEach(p=>p.previousElementSibling.textContent=p.value+' W')
+  document.getElementById('remaining').textContent=(300-total)+' W available'
+  document.getElementById('lcd').textContent=total
+  document.getElementById('meter').setAttribute('d','M9 17H'+(9+235*total/300))
+ }
+ ports.forEach(p=>p.oninput=()=>update(p));document.getElementById('restore').onclick=()=>{ports.forEach((p,i)=>p.value=presets[i]);update(ports[0])};update(ports[0])
+}
+panel.onclick=e=>{if(e.target===panel)panel.close()}
+function clock(){time.textContent='Sydney　'+new Date().toLocaleTimeString('en-GB',{timeZone:'Australia/Sydney',hour:'2-digit',minute:'2-digit'})}clock();setInterval(clock,15000)
+let side=false,night=false,live=false,spin,drag,timeout
+const points=[[-.31,.23,.54],[-1.87,-.67,.16],[1.08,-.54,.21],[2.39,-.35,.28],[-2.72,1.42,1.13],[1.57,.68,1.33]]
+const buttons=points.map((v,i)=>{if(i===4)return null;let b=document.createElement('button');b.className='hit';b.innerHTML='<span>'+(['Invoice Workspace','Aini Laoji','VOLT 300','Design notes','','Change lighting'][i])+'</span>';b.onclick=()=>i===5?dusk.click():openCard(i===3?4:i);frame.append(b);return b})
+let flower
+function position(project){points.forEach((v,i)=>{let [x,y]=project(v);if(i===4){flower=[x,y];return}Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,0,14][i]+'%',height:[44,14,20,19,0,24][i]+'%'})})}
+frame.addEventListener('click',e=>{if(e.target!==frame)return;let b=frame.getBoundingClientRect();if(Math.abs((e.clientX-b.left)/b.width*100-flower[0])<10&&Math.abs((e.clientY-b.top)/b.height*100-flower[1])<18){toast.textContent='I’ll find my way back.';clearTimeout(timeout);timeout=setTimeout(()=>toast.textContent='',4600)}})
+</script><script src="three.js"></script><script src="room.js"></script></html>

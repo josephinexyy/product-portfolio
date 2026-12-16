@@ -1,5 +1,7 @@
 # 产品作品集 · Josephine Xiang
 
+**[进入 Josephine 的 3D 工作室](https://josephinexyy.github.io/product-portfolio/studio/)**，点击桌面充电站体验 VOLT 300 的功率分配模拟。
+
 ## 直接使用
 
 | 作品 | 在线使用 | 离线版 |

@@ -15,6 +15,24 @@ html{scrollbar-gutter:stable}body.viewing{overflow:hidden}
 #viewer iframe{width:100%;height:calc(100% - 50px);border:0;position:relative;opacity:0;transition:opacity .25s;background:#f8f7f2}
 #viewer iframe.loaded{opacity:1}.waiting{position:absolute;inset:50% 0;text-align:center}
 @media(max-width:600px){#viewer nav span{display:none}.row button{min-height:52px}}
+.powerFace{position:absolute;top:0;left:0;width:344px;height:272px;transform-origin:0 0;background:linear-gradient(135deg,#1f2125,#101114);border-radius:31px;pointer-events:none;color:#fafaf7;font-family:Arial,sans-serif}
+.powerFace b,.powerFace strong,.powerFace em,.powerFace i{position:absolute;left:11%}
+.powerFace b{top:11%;font-size:27px;letter-spacing:7px}
+.powerFace strong{top:25%;font:500 119px/1.1 Arial;letter-spacing:-6px}
+.powerFace em{left:78%;top:52%;font:34px Arial;color:#ff8b44}
+.powerFace i{bottom:14%;height:20px;width:36%;background:repeating-linear-gradient(90deg,#ff7d38 0 7px,transparent 7px 13px);transition:width .45s}
+.handheld:not(.zoom){outline:12px solid #212528;border-radius:9px;box-shadow:0 20px 0 8px #16191c;image-rendering:pixelated}
+.preview.laptop.lit{filter:brightness(1.08) contrast(1.03);box-shadow:0 0 44px #fff6db55}
+.hit::before{content:'';position:absolute;top:5%;left:50%;width:8px;height:8px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 1px #53412d59,0 1px 6px #39231259;transform:translate(-50%,-50%);pointer-events:none}
+.hit::after{content:'';position:absolute;top:5%;left:50%;border:1px solid #fffdf0;border-radius:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;animation:ring 4s ease-out infinite}
+@keyframes ring{0%,55%,100%{opacity:0}10%{opacity:.9}55%{transform:translate(-50%,-50%) scale(1.7)}}
+.hit:is(:hover,:focus-visible)::before{background:#ed6339}
+.hit:is(:hover,:focus-visible)::after,.moving .hit::before,.moving .hit::after,.viewing .hit{visibility:hidden}
+.hit span{bottom:98%;pointer-events:none}
+#frame .weather{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
+#frame.daylight .weather{display:block}
+@media(max-width:760px){#hint{display:block;margin-right:auto;font-size:11px}.bar,.bar div{gap:6px}#angle{min-width:0}.hit{min-height:44px;min-width:44px}}
+@media(prefers-reduced-motion:reduce){.hit::after{animation:none;opacity:.6}}
 </style>
 <main><header><h1>Josephine <em>Xiang</em></h1><p>I design consumer electronics<br> and build software and games.</p><nav><button onclick="openCard(3)">About</button><a href="https://github.com/josephinexyy">GitHub</a></nav></header>
 <figure><div id=frame><img id=photo alt="A walnut desk with a handheld console, laptop and charging station" src=day.webp draggable=false><div id=toast></div></div></figure>
@@ -51,23 +69,25 @@ function powerDemo(){
  art.innerHTML=`<svg viewBox="0 0 1360 680" aria-hidden="true"><g transform="matrix(1 .165 -.055 1 222 330)"><rect x="-4" width="286" height="132" fill="#19191b"/><text id="lcd" x="9" y="82" font-size="90" fill="#f6f7fa">140</text><text x="235" y="90" fill="#ff995a" font-size="31">W</text></g><g transform="matrix(1 .18 -.04 1 243 462)"><rect width="251" height="34" fill="#181819"/><path id="meter" d="M9 17H244" stroke="#ff995a" stroke-width="15" stroke-dasharray="5 4"/></g></svg>`
  info.innerHTML=`<div class="summary"><div><small>03 / Hardware concept</small><h2 id="heading">VOLT 300</h2></div><output id="remaining" aria-live="polite"></output></div><p>Three USB-C ports share 300 W with a cloverleaf power port for a compatible monitor or laptop.</p><div class="ports">${presets.map((v,i)=>`<label>${names[i]}<output>${v} W</output><input type="range" min="0" max="140" value="${v}" step="5" aria-label="${names[i]} power in watts"></label>`).join('')}</div><div class="summary"><small>Illustrative loads only · Device compatibility varies</small><button id="restore">Reset</button></div>`
  const ports=[...info.querySelectorAll('input')]
- function update(el){
+ if(savedLoads)ports.forEach((p,i)=>p.value=savedLoads[i])
+ function update(el,manual=true){
   let rest=ports.reduce((acc,p)=>acc+(p===el?0:+p.value),0)
   el.value=Math.min(+el.value,300-rest)
   const total=rest+Number(el.value)
+  if(manual){savedLoads=ports.map(p=>+p.value);displayLoad(total)}
   ports.forEach(p=>p.previousElementSibling.textContent=p.value+' W')
   document.getElementById('remaining').textContent=(300-total)+' W available'
   document.getElementById('lcd').textContent=total
   document.getElementById('meter').setAttribute('d','M9 17H'+(9+235*total/300))
  }
- ports.forEach(p=>p.oninput=()=>update(p));document.getElementById('restore').onclick=()=>{ports.forEach((p,i)=>p.value=presets[i]);update(ports[0])};update(ports[0])
+ ports.forEach(p=>p.oninput=()=>update(p));document.getElementById('restore').onclick=()=>{ports.forEach((p,i)=>p.value=presets[i]);update(ports[0])};update(ports[0],false)
 }
 panel.onclick=e=>{if(e.target===panel)panel.close()}
 function clock(){time.textContent='Sydney　'+new Date().toLocaleTimeString('en-GB',{timeZone:'Australia/Sydney',hour:'2-digit',minute:'2-digit'})}clock();setInterval(clock,15000)
 let side=false,night=false,live=false,spin,drag,timeout
-const points=[[-.31,.23,.54],[-1.87,-.67,.16],[1.08,-.54,.21],[2.39,-.35,.28],[-2.72,1.42,1.13],[1.57,.68,1.33]]
+const points=[[-.31,.23,.54],[-1.87,-.67,.26],[1.08,-.54,.21],[2.39,-.35,.28],[-2.72,1.42,1.13],[1.57,.68,1.33]]
 const buttons=points.map((v,i)=>{if(i===4)return null;let b=document.createElement('button');b.className='hit';b.innerHTML='<span>'+(['Invoice Workspace','Aini Laoji','VOLT 300','Design notes','','Change lighting'][i])+'</span>';b.onclick=()=>i===5?dusk.click():openCard(i===3?4:i);frame.append(b);return b})
 let flower
-function position(project){points.forEach((v,i)=>{let [x,y]=project(v);if(i===4){flower=[x,y];return}Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,0,14][i]+'%',height:[44,14,20,19,0,24][i]+'%'})})}
+function position(project){points.forEach((v,i)=>{let [x,y]=project(v);if(i===4){flower=[x,y];return}Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,0,14][i]+'%',height:[44,21,20,19,0,24][i]+'%'})})}
 frame.addEventListener('click',e=>{if(e.target!==frame)return;let b=frame.getBoundingClientRect();if(Math.abs((e.clientX-b.left)/b.width*100-flower[0])<10&&Math.abs((e.clientY-b.top)/b.height*100-flower[1])<18){toast.textContent='I’ll find my way back.';clearTimeout(timeout);timeout=setTimeout(()=>toast.textContent='',4600)}})
-</script><script src="three.js"></script><script src="screens.js"></script><script src="room.js"></script></html>
+</script><script src="three.js"></script><script src="screens.js?v=6"></script><script src="room.js?v=6"></script><script src="daylight.js?v=6"></script></html>

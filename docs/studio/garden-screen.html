@@ -2078,6 +2078,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    }
  }
  const wanderSpots=[{x:142,y:225},{x:209,y:240},{x:273,y:258},{x:268,y:325},{x:460,y:337},{x:500,y:240},{x:81,y:253}];
+ let stopIndex=0;
  const catSpots=[{x:188,y:210},{x:272,y:251},{x:454,y:250},{x:460,y:336},{x:197,y:291}];
  function update(dt){
    game.time+=dt;
@@ -2144,10 +2145,11 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
      }
    }
    if(!goingHome&&!byPond&&!byHammock){
-     game.catDwell-=dt;
-     if(game.catDwell<=0){
-       const p=game.zone==='water'?{x:416,y:216}:catSpots[Math.floor(Math.random()*catSpots.length)];
-       cat.path=F.route(cat,p);game.catDwell=5+Math.random()*6;
+     if(!cat.path.length)game.catDwell-=dt;
+     if(game.catDwell<=0&&!cat.path.length){
+       const tour=[catSpots[1],F.NAP_CAT,catSpots[4],catSpots[0]];
+       const p=tour[stopIndex++%tour.length];
+       cat.path=F.route(cat,p);game.catDwell=p===F.NAP_CAT?10:2;
      }
      advance(cat,23,dt);
    }
@@ -2157,7 +2159,7 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
    A.base();A.pondRipples(game.time,motion?.matches);A.porch();
    A.field(data.crops,plantPlot>=0?plantPlot:game.crop);
    drawTrail();A.catBed(F.NAP_CAT.x,F.NAP_CAT.y+9);
-   const catNapping=game.zone==='nap'&&!cat.path.length&&Math.hypot(cat.x-F.NAP_CAT.x,cat.y-F.NAP_CAT.y)<.5;
+   const catNapping=!cat.path.length&&Math.hypot(cat.x-F.NAP_CAT.x,cat.y-F.NAP_CAT.y)<.5;
    const items=[
      {y:176,draw:()=>A.cottage(142,176)},{y:198,draw:()=>A.well(365,198)},{y:214,draw:()=>A.restroom(555,214)},
      {y:164,draw:()=>A.wall(data.wishes)},{y:163,draw:()=>A.pondShelf()},
@@ -2813,6 +2815,10 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
  document.addEventListener('visibilitychange',()=>{last=0;cancelDrag();});
  let last=0;
  function frame(now){
+   if(document.hidden||motion?.matches){
+     if(!last)draw();
+     last=now;setTimeout(()=>requestAnimationFrame(frame),500);return;
+   }
    let elapsed=last?Math.min(2,Math.max(0,(now-last)/1000)):0;last=now;
    // Substeps keep low-FPS rendering from slowing movement, while tab returns do not catch up offline time.
    if(!document.hidden)while(elapsed>0){const dt=Math.min(.05,elapsed);update(dt);elapsed-=dt;}

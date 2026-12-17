@@ -1,8 +1,19 @@
 // Project both device displays from the same world coordinates as the camera.
 const deskScreens = [
  {w:1180,h:710,origin:[-1.153,.436,1.135],u:[1.686,0,0],v:[0,0,-1.016]},
- {w:640,h:400,origin:[-2.142,-.476,.191],u:[.544,0,0],v:[0,-.388,0]}
+ {w:640,h:400,origin:[-2.165,-.577,.503],u:[.59,0,0],v:[0,-.287,-.312]}
 ]
+const face=document.createElement('div')
+face.className='powerFace'
+face.setAttribute('aria-hidden','true')
+face.innerHTML='<b>VOLT</b><strong>140</strong><em>W</em><i></i>'
+frame.insertBefore(face,toast)
+const powerFace={w:344,h:272,origin:[.705,-.87,.337],u:[.344,0,0],v:[0,0,-.272],el:face}
+let savedLoads=null
+function displayLoad(watts){
+ face.querySelector('strong').textContent=watts
+ face.querySelector('i').style.width=(78*watts/300)+'%'
+}
 const viewer=document.createElement('div')
 viewer.id='viewer'
 viewer.hidden=true
@@ -16,7 +27,7 @@ function fitDesk(){
 }
 function alignScreens(){
  const proj=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
- deskScreens.forEach(s=>{
+ ;[...deskScreens,powerFace].forEach(s=>{
  const vec=(a,w)=>new THREE.Vector4(...a,w).applyMatrix4(proj)
  const a=vec(s.origin,1),b=vec(s.u,0).multiplyScalar(1/s.w),d=vec(s.v,0).multiplyScalar(1/s.h)
  const col=p=>[(p.x+p.w)*deskW/(2*a.w),(p.w-p.y)*deskH/(2*a.w),0,p.w/a.w]
@@ -26,13 +37,14 @@ function alignScreens(){
 }
 deskScreens.forEach((s,i)=>{
  const el=s.el=document.createElement('iframe')
- el.className='preview';el.width=s.w;el.height=s.h;el.inert=true;el.tabIndex=-1
+ el.className='preview '+(i?'handheld':'laptop');el.width=s.w;el.height=s.h;el.inert=true;el.tabIndex=-1
  el.title=cards[i][0]+' preview';el.setAttribute('sandbox','allow-scripts')
- el.style.opacity='0';el.onload=()=>{el.style.opacity='1'};el.src=i?'garden-screen.html':'billing-screen.html'
+ el.style.opacity='0';el.onload=()=>{el.style.opacity='1'};el.src=i?'garden-screen.html?v=6':'billing-screen.html'
  frame.insertBefore(el,toast)
+ const row=document.querySelectorAll('.row button')[i]
  const light=on=>{if(!s.zoom)el.classList.toggle('lit',on)}
- for(const ev of ['pointerenter','focus'])buttons[i].addEventListener(ev,()=>light(true))
- for(const ev of ['pointerleave','blur'])buttons[i].addEventListener(ev,()=>light(false))
+ for(const ev of ['pointerenter','focus'])for(const b of [buttons[i],row])b.addEventListener(ev,()=>light(true))
+ for(const ev of ['pointerleave','blur'])for(const b of [buttons[i],row])b.addEventListener(ev,()=>light(false))
 })
 const resizeDesk=new ResizeObserver(fitDesk);resizeDesk.observe(frame)
 function fly(s,forward){
@@ -55,7 +67,7 @@ function endFlight(s){
  s.zoom=false;s.el.classList.remove('zoom','lit');frame.parentElement.classList.remove('expanding');alignScreens()
 }
 function projectURL(i){return cards[i][4]}
-async function launch(i){
+async function launch(i,push=true){
  if(active!==-1||opening)return
  opening=true;active=i;returnFocus=document.activeElement
  if(frame.getBoundingClientRect().bottom<60||frame.getBoundingClientRect().top>innerHeight)frame.scrollIntoView({block:'center'})
@@ -66,11 +78,11 @@ async function launch(i){
  const app=document.createElement('iframe')
  app.title=cards[i][0];app.src=url;app.allow='fullscreen';app.onload=()=>{app.classList.add('loaded');viewer.querySelector('.waiting').hidden=true}
  viewer.querySelector('.waiting').hidden=false;viewer.append(app)
- history.pushState({studioApp:i},'',i?'#garden':'#invoice')
- await fly(s,true)
+ if(push)history.pushState({studioApp:i},'',i?'#garden':'#invoice')
+ if(push)await fly(s,true)
  if(active!==i)return
  viewer.hidden=false;document.querySelector('main').inert=true;backBtn.focus({preventScroll:true})
- endFlight(s);opening=false
+ endFlight(s);opening=false;syncRoute()
 }
 async function returnHome(){
  if(active<0)return
@@ -79,8 +91,18 @@ async function returnHome(){
  viewer.querySelector('iframe')?.remove()
  await fly(s,false);endFlight(s)
  document.body.classList.remove('viewing');opening=false
- returnFocus?.focus({preventScroll:true})
+ returnFocus?.focus({preventScroll:true});syncRoute()
 }
-backBtn.onclick=()=>{if(history.state?.studioApp!=null)history.back();else returnHome()}
-addEventListener('popstate',e=>{if(e.state?.studioApp!=null)launch(e.state.studioApp);else returnHome()})
+backBtn.onclick=()=>{if(history.state?.studioApp!=null)history.back()
+ else{history.replaceState(null,'',location.pathname+location.search);syncRoute()}}
+function syncRoute(){
+ if(opening)return
+ const wanted=['#invoice','#garden'].indexOf(location.hash)
+ if(active===wanted)return
+ if(active>=0)returnHome()
+ else if(wanted>=0)launch(wanted,false)
+}
+addEventListener('popstate',syncRoute)
+addEventListener('hashchange',syncRoute)
+addEventListener('DOMContentLoaded',syncRoute)
 addEventListener('keydown',e=>{if(active!==-1&&e.key==='Escape')backBtn.click()})

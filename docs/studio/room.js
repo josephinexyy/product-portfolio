@@ -26,7 +26,7 @@ async function prepare(){
  try{
  await load(0); await Promise.all([48,49].map(load)); if(pending)wake()
  let queue=Array.from({length:47},(_,i)=>i+1).sort((a,b)=>(b&-b)-(a&-a))
- await Promise.all(Array.from({length:5},async()=>{while(queue.length)await load(queue.shift())}))
+ await Promise.all(Array.from({length:5},async()=>{while(queue.length){try{await load(queue.shift())}catch{/* Interpolate across missing frames. */}}}))
  ready=true;wake()
  }catch(e){blocked=true;wake()}
 }
@@ -34,7 +34,7 @@ function reflect(){
  angle.textContent=side?'Front view':'Side view'
  dusk.textContent=night?'Day':'Dusk'
  orbit.textContent=live?'Exit 3D':'Free 3D'
- hint.textContent=blocked?'Select a view':!ready&&pending?'Loading views…':'Drag to explore'
+ hint.textContent=blocked?'Select a view':!ready&&pending?'Loading views…':'Tap objects · Drag to explore'
 }
 function showFrame(){
  let n=t*48,lo=Math.floor(n),hi=Math.min(48,lo+1)
@@ -55,6 +55,8 @@ function showFrame(){
  let a=Math.atan(.25)*(1-t)-Math.atan(.6)*t,rad=Math.hypot(6,1.5)*(1-t)+Math.hypot(5,3)*t
  camera.fov=360/Math.PI*Math.atan(9/(41-4*t));camera.position.set(rad*Math.sin(a),-rad*Math.cos(a),2.63+t*.25+extra);camera.lookAt(0,0,.79-.1*t)
  camera.updateProjectionMatrix();project()
+ frame.classList.toggle('daylight',!live&&t===0&&dim===0&&!night&&!drag?.moved)
+ 
  if(live){
   sun.intensity=2.2-dim*2;ambient.intensity=2-dim*1.5;bulb.intensity=.37+2*dim;renderer.render(scene,camera)
  }

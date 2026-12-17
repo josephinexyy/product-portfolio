@@ -138,4 +138,4 @@ const buttons=points.map((v,i)=>{if(i===4)return null;let b=document.createEleme
 let flower
 function position(project){points.forEach((v,i)=>{let [x,y]=project(v);if(i===4){flower=[x,y];return}Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,0,14][i]+'%',height:[44,22,20,19,0,24][i]+'%'})})}
 frame.addEventListener('click',e=>{if(e.target!==frame)return;let b=frame.getBoundingClientRect();if(Math.abs((e.clientX-b.left)/b.width*100-flower[0])<10&&Math.abs((e.clientY-b.top)/b.height*100-flower[1])<18){toast.textContent='I’ll find my way back.';clearTimeout(timeout);timeout=setTimeout(()=>toast.textContent='',4600)}})
-</script><script src="three.js"></script><script src="screens.js?v=72"></script><script src="room.js?v=7"></script><script src="daylight.js?v=7"></script></html>
+</script><script src="three.js"></script><script src="screens.js?v=721"></script><script src="room.js?v=7"></script><script src="daylight.js?v=7"></script></html>

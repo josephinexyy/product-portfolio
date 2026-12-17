@@ -12,6 +12,7 @@ function surface(name,w,h,origin,u,v,html=''){
 }
 // The desk mat sits in world space, below the single handheld and its stand.
 surface('felt',1590,1180,[-2.84,.103,.006],[1.59,0,0],[0,-1.18,0])
+const matPlane=surfaces[0]
 // One aluminium deck, in the same world coordinates as the screen hinge.
 // Key widths are in standard keyboard units. Each row spans 15 units.
 const deckRows=[
@@ -49,19 +50,20 @@ function deckArtwork(){
  <linearGradient id="cap" x2=".25" y2="1"><stop stop-color="#414144"/><stop offset="1" stop-color="#29292b"/></linearGradient>
  <linearGradient id="hinge" x2="0" y2="1"><stop stop-color="#0e0e10"/><stop offset=".5" stop-color="#414042"/><stop offset="1" stop-color="#19191a"/></linearGradient>
  <linearGradient id="palm" x2=".1" y2="1"><stop stop-color="#342f29" stop-opacity=".18"/><stop offset=".37" stop-color="#342f29" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".07"/></linearGradient>
- <pattern id="speaker" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="4" fill="#272726" opacity=".55"/></pattern>
+ <filter id="smooth" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.9 4.9"/></filter>
+ <linearGradient id="speaker"><stop stop-color="#282725" stop-opacity=".12"/><stop offset=".55" stop-color="#191815" stop-opacity=".21"/><stop offset="1" stop-color="#282725" stop-opacity=".12"/></linearGradient>
  </defs>
  <rect width="1770" height="1040" rx="17" fill="url(#alloy)"/>
  <rect width="1770" height="1040" rx="17" fill="url(#palm)"/>
- <rect x="132" y="0" width="1506" height="33" rx="11" fill="url(#hinge)"/>
+ <g filter="url(#smooth)"><rect x="132" y="0" width="1506" height="33" rx="11" fill="url(#hinge)"/>
  <path d="M182 2V32M1588 2V32" stroke="#858489" stroke-width="6"/>
  <rect x="27" y="85" width="65" height="510" rx="10" fill="url(#speaker)"/>
  <rect x="1678" y="85" width="65" height="510" rx="10" fill="url(#speaker)"/>
  <rect x="117" y="52" width="1536" height="564" rx="28" fill="#19191a" stroke="#716f6b" stroke-width="4"/>
- <g fill="#d5d4d2" text-anchor="middle" font-family="Arial,sans-serif">${rows}</g>
- <rect x="546" y="661" width="678" height="330" rx="28" fill="#484747" fill-opacity=".07" stroke="#6f6d68" stroke-opacity=".6" stroke-width="6"/>
+ <g fill="#b9b9b8" text-anchor="middle" font-family="Arial,sans-serif">${rows}</g>
+ <rect x="546" y="661" width="678" height="330" rx="28" fill="#484747" fill-opacity=".07" stroke="#6f6d68" stroke-opacity=".53" stroke-width="8"/>
  <path d="M569 669H1201" stroke="#615f5d" opacity=".17" stroke-width="5"/>
- </svg>`
+ </g></svg>`
 }
 surface('deck',1770,1040,[-1.195,.451,.077],[1.77,0,0],[0,-1.04,0],
  '<img draggable="false" alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(deckArtwork())+'">')
@@ -104,6 +106,9 @@ function fitDesk(){
  if(typeof camera!=='undefined')alignScreens()
 }
 function alignScreens(){
+ // Keep a small visible gap where the raised left edge projects onto the desk.
+ const gap=Math.max(0,(camera.position.x+1.2)*.036)
+ matPlane.u[0]=1.59-gap
  const proj=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
  ;[...surfaces,...deskScreens,powerFace].forEach(s=>{
  const vec=(a,w)=>new THREE.Vector4(...a,w).applyMatrix4(proj)

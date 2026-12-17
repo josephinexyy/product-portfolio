@@ -100,12 +100,17 @@ viewer.hidden=true
 viewer.innerHTML='<nav><button id="homeBtn">← Studio</button><span></span><a target="_blank" rel="noopener">Open separately ↗</a></nav><div class="waiting">Opening…</div>'
 document.body.append(viewer)
 const backBtn=viewer.querySelector('button')
+let projected=false
 let active=-1,returnFocus,deskW=0,deskH=0,opening=false
 function fitDesk(){
  deskW=frame.clientWidth;deskH=frame.clientHeight
  if(typeof camera!=='undefined')alignScreens()
 }
 function alignScreens(){
+ if(!(deskW>0&&deskH>0)){
+  frame.classList.remove('projected')
+  return
+ }
  // Keep a small visible gap where the raised left edge projects onto the desk.
  const gap=Math.max(0,(camera.position.x+1.2)*.036)
  matPlane.u[0]=1.59-gap
@@ -115,39 +120,47 @@ function alignScreens(){
  const a=vec(s.origin,1),b=vec(s.u,0).multiplyScalar(1/s.w),d=vec(s.v,0).multiplyScalar(1/s.h)
  const col=p=>[(p.x+p.w)*deskW/(2*a.w),(p.w-p.y)*deskH/(2*a.w),0,p.w/a.w]
  s.matrix=[...col(b),...col(d),0,0,1,0,...col(a)]
- if(!s.zoom)s.el.style.transform='matrix3d('+s.matrix.join(',')+')'
+ s.el.style.transform='matrix3d('+s.matrix.join(',')+')'
  })
+ // A cached iframe may load before room.js has even run. Mount each
+ // preview only after its first valid projection has been applied.
+ if(!projected){
+  if(!deskScreens.every(s=>s.matrix.every(Number.isFinite)&&s.el.style.transform))return
+  projected=true
+  for(const s of deskScreens){
+   s.el.src=s.previewURL
+   frame.insertBefore(s.el,toast)
+  }
+ }
+ frame.classList.add('projected')
 }
 deskScreens.forEach((s,i)=>{
  const el=s.el=document.createElement('iframe')
  el.className='preview '+(i?'handheld':'laptop');el.width=s.w;el.height=s.h;el.inert=true;el.tabIndex=-1
  el.title=cards[i][0]+' preview';el.setAttribute('sandbox','allow-scripts')
- el.style.opacity='0';el.onload=()=>{el.style.opacity='1'};el.src=i?'garden-screen.html?v=6':'billing-screen.html'
- frame.insertBefore(el,toast)
+ el.onload=()=>el.classList.add('previewReady')
+ s.previewURL=i?'garden-screen.html?v=6':'billing-screen.html'
  const row=document.querySelectorAll('.row button')[i]
- const light=on=>{if(!s.zoom)el.classList.toggle('lit',on)}
+ const light=on=>el.classList.toggle('lit',on)
  for(const ev of ['pointerenter','focus'])for(const b of [buttons[i],row])b.addEventListener(ev,()=>light(true))
  for(const ev of ['pointerleave','blur'])for(const b of [buttons[i],row])b.addEventListener(ev,()=>light(false))
 })
 const resizeDesk=new ResizeObserver(fitDesk);resizeDesk.observe(frame)
-function fly(s,forward){
- if(reduced.matches)return Promise.resolve()
- const box=frame.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight
- const full=[w/s.w,0,0,0,0,(h-50)/s.h,0,0,0,0,1,0,-box.left,50-box.top,0,1]
- s.zoom=true;frame.parentElement.classList.add('expanding');s.el.classList.add('zoom')
- return new Promise(resolve=>{
-  let start=performance.now()
-  function step(now){
-   const t=Math.max(0,Math.min(1,(now-start)/(forward?590:455)))
-   let p=t*t*t*(10+t*(-15+6*t));if(!forward)p=1-p
-   s.el.style.transform='matrix3d('+full.map((n,j)=>s.matrix[j]*(1-p)+p*n).join(',')+')'
-   if(t<1)requestAnimationFrame(step);else resolve()
-  }
-  requestAnimationFrame(step)
- })
-}
-function endFlight(s){
- s.zoom=false;s.el.classList.remove('zoom','lit');frame.parentElement.classList.remove('expanding');alignScreens()
+// The preview stays on the device. Only the desk camera and viewer fade.
+async function transitionProject(s,enter){
+ if(reduced.matches||!frame.animate)return
+ const desk=frame.getBoundingClientRect(),screen=s.el.getBoundingClientRect()
+ const origin=(screen.left+screen.width/2-desk.left)+'px '+(screen.top+screen.height/2-desk.top)+'px'
+ const direction=enter?'normal':'reverse'
+ const cameraMotion=frame.animate([
+  {transformOrigin:origin,transform:'scale(1)',filter:'blur(0px)'},
+  {transformOrigin:origin,transform:'scale(1.035)',filter:'blur(2px)'}
+ ],{duration:enter?370:260,easing:'ease-in-out',direction})
+ const fade=viewer.animate([{opacity:0},{opacity:0,offset:.24},{opacity:1}],
+  {duration:enter?370:260,easing:'ease-in-out',direction,fill:'both'})
+ await Promise.allSettled([fade.finished,cameraMotion.finished])
+ if(!enter)viewer.hidden=true
+ fade.cancel()
 }
 function projectURL(i){return cards[i][4]}
 async function launch(i,push=true){
@@ -162,17 +175,17 @@ async function launch(i,push=true){
  app.title=cards[i][0];app.src=url;app.allow='fullscreen';app.onload=()=>{app.classList.add('loaded');viewer.querySelector('.waiting').hidden=true}
  viewer.querySelector('.waiting').hidden=false;viewer.append(app)
  if(push)history.pushState({studioApp:i},'',i?'#garden':'#invoice')
- if(push)await fly(s,true)
- if(active!==i)return
- viewer.hidden=false;document.querySelector('main').inert=true;backBtn.focus({preventScroll:true})
- endFlight(s);opening=false;syncRoute()
+ viewer.hidden=false
+ if(push&&!reduced.matches)await transitionProject(s,true)
+ backBtn.focus({preventScroll:true})
+ s.el.classList.remove('lit');opening=false;syncRoute()
 }
 async function returnHome(){
  if(active<0)return
  const s=deskScreens[active];active=-1;opening=true
+ if(!reduced.matches)await transitionProject(s,false)
  viewer.hidden=true;document.querySelector('main').inert=false
  viewer.querySelector('iframe')?.remove()
- await fly(s,false);endFlight(s)
  document.body.classList.remove('viewing');opening=false
  returnFocus?.focus({preventScroll:true});syncRoute()
 }

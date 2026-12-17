@@ -1,4 +1,5 @@
 <!doctype html><html lang="en-AU"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Josephine Xiang — Product & Interaction</title>
+<link rel="preload" as="script" href="room.js?v=8">
 <style>
 @font-face{font-family:D;src:url(DMSans_400Regular.ttf)}@font-face{font-family:B;src:url(BodoniModa_400Regular_Italic.ttf)}
 *{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#24241e;font:16px D,Arial,sans-serif}main{width:92%;max-width:1660px;margin:auto}header,footer,nav,.bar,.row{display:flex;align-items:center;gap:24px}header{padding:3.1vh 0;justify-content:space-between}h1,h2,p{margin:0}h1 em{margin-left:.08em}h1{font:normal clamp(38px,5vw,94px)/1 D;letter-spacing:-.073em}em{font:normal 1.07em/1 B;letter-spacing:-.07em}button,a{font:inherit;text-decoration:none;border:0;color:inherit;background:none;cursor:pointer;padding:0}button:hover,a:hover{color:#b73e1d}header p{line-height:1.3;font-size:15px}small{font:13px D,Arial,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums}figure{margin:0;position:relative;isolation:isolate;overflow:hidden;background:#ded6c9;touch-action:pan-y}#frame{position:relative;aspect-ratio:2;width:100%;user-select:none}#photo,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#photo{object-fit:cover}#toast{position:absolute;left:5%;top:18%;background:#fff9ed;padding:12px 20px;font:20px D;pointer-events:none;box-shadow:0 6px 14px #0001}#toast:empty{display:none}.hit{position:absolute;transform:translate(-50%,-50%);border-radius:16%}.hit span{position:absolute;opacity:0;transition:.18s;bottom:85%;left:50%;transform:translateX(-50%);color:white;background:#25251f;padding:7px 12px;white-space:nowrap;font-size:14px;border-radius:3px}.hit:is(:focus-visible,:hover) span{opacity:1}.bar{justify-content:space-between;padding:14px 0;font-size:14px}.bar div{display:flex;gap:20px}.bar small{color:#716d64}.row{border-top:1px solid #aba99f;display:grid;grid-template-columns:repeat(3,1fr);gap:0}.row button{text-align:left;display:flex;align-items:baseline;gap:1.1vw;padding:20px 0;font-size:clamp(20px,2.1vw,38px);letter-spacing:-.045em}.row button+button{padding-left:2vw;border-left:1px solid #aba99f}.row small{color:#b73e1d}.row button:after{content:'→';margin-left:auto;margin-right:2vw}dialog{border:0;background:#f8f7f2;color:inherit;width:min(94%,780px);padding:0}dialog::backdrop{background:#231f1ba8}article{display:grid;grid-template-columns:44% 56%}aside{background-repeat:no-repeat;min-height:410px}section{padding:62px 9% 38px}section small{color:#b33d18}section p{line-height:1.5;margin:18px 0}h2{font:normal 46px/.98 D;letter-spacing:-.06em;margin:24px 0}#exit{position:absolute;right:12px;top:10px;width:35px;height:35px;background:#f8f7f2;border-radius:50%;font-size:25px}.go{background:#24241e;color:white;display:inline-block;padding:13px 18px;margin:8px 0}.go:hover{background:#a2371b;color:white}.link{display:block;font-size:14px;margin-top:12px;text-decoration:underline;text-underline-offset:4px}input{width:100%;accent-color:#ad3916}output{display:block;margin:8px 0;font-size:17px}footer{justify-content:space-between;padding:20px 0;border-top:1px solid #aba99f;font-size:14px}
@@ -10,7 +11,10 @@ button,input,output,a{font-family:D,Arial,sans-serif}h2{font-size:clamp(32px,4vw
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}*{transition:none!important}}
 html{scrollbar-gutter:stable}body.viewing{overflow:hidden}
 .preview{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;border:0;background:#f5f5ef;transition:filter .25s,opacity .24s;filter:brightness(.91);backface-visibility:hidden;will-change:transform}
-.preview.lit,.preview.zoom{filter:brightness(1.03)}figure.expanding{overflow:visible;z-index:10}.preview.zoom{z-index:12}
+.preview.lit{filter:brightness(1.03)}
+#frame:not(.projected) :is(.surface,.powerFace,.hit){visibility:hidden}
+#frame .preview{visibility:hidden;opacity:0}
+#frame.projected .preview.previewReady{visibility:visible;opacity:1}
 #viewer{position:fixed;inset:0;z-index:100;background:#f8f7f2}#viewer nav{height:50px;padding:0 3vw;justify-content:space-between;font-size:14px;border-bottom:1px solid #ccc}
 #viewer iframe{width:100%;height:calc(100% - 50px);border:0;position:relative;opacity:0;transition:opacity .25s;background:#f8f7f2}
 #viewer iframe.loaded{opacity:1}.waiting{position:absolute;inset:50% 0;text-align:center}
@@ -21,7 +25,7 @@ html{scrollbar-gutter:stable}body.viewing{overflow:hidden}
 .powerFace strong{top:25%;font:500 119px/1.1 Arial;letter-spacing:-6px}
 .powerFace em{left:78%;top:52%;font:34px Arial;color:#ff8b44}
 .powerFace i{bottom:14%;height:20px;width:36%;background:repeating-linear-gradient(90deg,#ff7d38 0 7px,transparent 7px 13px);transition:width .45s}
-.handheld:not(.zoom){border-radius:9px;image-rendering:pixelated}
+.handheld{border-radius:9px;image-rendering:pixelated}
 .preview.laptop.lit{filter:brightness(1.08) contrast(1.03);box-shadow:0 0 44px #fff6db55}
 .hit::before{content:'';position:absolute;top:5%;left:50%;width:8px;height:8px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 1px #53412d59,0 1px 6px #39231259;transform:translate(-50%,-50%);pointer-events:none}
 .hit::after{content:'';position:absolute;top:5%;left:50%;border:1px solid #fffdf0;border-radius:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;animation:ring 4s ease-out infinite}
@@ -67,7 +71,7 @@ html{scrollbar-gutter:stable}body.viewing{overflow:hidden}
 #frame .weather{display:block;opacity:0;transition:opacity .25s}
 #frame.daylight .weather{opacity:1}
 #frame.moving .weather{transition:none}
-figure.expanding #photo,figure.expanding canvas,figure.expanding .surface{filter:blur(2px)}
+
 @media(max-width:760px){
  main{width:92%}header{padding:22px 0 18px;row-gap:12px}
  header p{font-size:14px;line-height:1.45}header nav{gap:15px}
@@ -84,8 +88,8 @@ figure.expanding #photo,figure.expanding canvas,figure.expanding .surface{filter
 #frame{--tone:1;--wash:transparent;--beam:0;--grade:brightness(1);transform-origin:16% 25%}
 #photo,#frame canvas{filter:var(--grade);transition:filter .85s}
 #frame .surface{transition:filter .8s}
-#frame .preview:not(.zoom){transition:opacity .24s,filter .4s}
-#frame[data-period=night] .preview:not(.lit):not(.zoom){filter:brightness(.8)}
+#frame .preview{transition:opacity .24s,filter .4s}
+#frame[data-period=night] .preview:not(.lit){filter:brightness(.8)}
 #frame .atmosphere,#frame .lampLight{position:absolute;inset:0;pointer-events:none}
 .atmosphere{background:var(--wash);transition:background .85s}
 .lampLight{opacity:var(--beam);transition:opacity .65s ease-in-out;mix-blend-mode:screen;
@@ -184,4 +188,4 @@ function position(project){
  for(const [key,value] of Object.entries({lx,ly,bx,by}))frame.style.setProperty('--'+key,value+'%')
 }
 let lampOn=false
-</script><script src="three.js"></script><script src="screens.js?v=721"></script><script src="room.js?v=8"></script><script src="daylight.js?v=7"></script><script src="studio-light.js?v=8"></script></html>
+</script><script src="three.js"></script><script src="screens.js?v=81"></script><script src="room.js?v=8"></script><script src="daylight.js?v=7"></script><script src="studio-light.js?v=8"></script></html>

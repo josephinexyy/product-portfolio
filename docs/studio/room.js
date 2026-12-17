@@ -1,8 +1,9 @@
-const T=THREE,camera=new T.PerspectiveCamera(25,2,.05,80),scene=new T.Scene
-camera.up.set(0,0,1)
-let renderer,sun,ambient,bulb,theta=.245,pitch=.29
-function project(){camera.updateMatrixWorld();alignScreens();position(v=>{let p=new T.Vector3(...v).project(camera);return [50+50*p.x,50-50*p.y]})}
+let camera,scene,renderer,sun,ambient,bulb
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
 function init(){
+const T=THREE
+camera=new T.PerspectiveCamera(25,2,.05,80);camera.up.set(0,0,1)
+scene=new T.Scene
 renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(1680,840,false);renderer.setClearColor(0xe0dace);frame.insertBefore(renderer.domElement,surfaces[0].el);renderer.domElement.style.opacity='0';renderer.domElement.style.transition='opacity .32s';renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 let shapes={},materials={}
 for(let [id,col,m] of items){
@@ -27,26 +28,37 @@ const compact=matchMedia('(max-width:760px)')
 const strip=document.createElement('canvas'),ctx=strip.getContext('2d',{alpha:false})
 strip.width=compact.matches?800:1280;strip.height=strip.width/2;strip.style.opacity='0';frame.insertBefore(strip,surfaces[0].el)
 const sequences=Array.from({length:49},(_,i)=>i===0?'day.webp':i===48?'side.webp':'motion/'+String(i).padStart(2,'0')+'.webp')
-let cache=[],running=false,t=0,target=0,velocity=0,last=0,ready=false,extra=0,pending=false,blocked=false
+let cache=[],running=false,target=0,velocity=0,last=0,ready=false,pending=false,blocked=false
+let preparing=false,motionRequested=false
 async function load(i){
- const img=new Image();img.src=sequences[i];await img.decode()
+ const img=new Image();img.fetchPriority=i===48?'auto':'low';img.src=sequences[i]
+ await img.decode()
  cache[i]=img
 }
 async function prepare(){
+ if(preparing)return
+ preparing=true
  try{
- await load(0); await load(48); if(pending)wake()
+ const front=new Image();front.src=sequences[0]
+ await Promise.all([front.decode().then(()=>{cache[0]=front}),load(48)])
+ if(pending)wake()
+ }catch(e){blocked=true;wake()}
+}
+async function requestMotion(){
+ if(motionRequested)return
+ motionRequested=true
+ prepare()
  let queue=Array.from({length:47},(_,i)=>i+1)
  if(compact.matches||navigator.connection?.saveData)queue=queue.filter(i=>i%2===0)
  if(reduced.matches)queue=[]
  queue.sort((a,b)=>(b&-b)-(a&-a))
  await Promise.all(Array.from({length:compact.matches?3:5},async()=>{while(queue.length){try{await load(queue.shift())}catch{/* Interpolate across missing frames. */}}}))
  ready=true;wake()
- }catch(e){blocked=true;wake()}
 }
 function reflect(){
  angle.textContent=side?'Front view':'Side view'
  orbit.textContent=live?'Exit 3D':'Free 3D'
- hint.textContent=blocked?'Select a view':!ready&&pending?'Loading views…':compact.matches?'Tap or drag':'Select an object · Drag to explore'
+ hint.textContent=blocked?'Select a view':!ready&&motionRequested?'Loading views…':compact.matches?'Tap or drag':'Select an object · Drag to explore'
 }
 function showFrame(){
  let n=t*48,lo=Math.floor(n),hi=Math.min(48,lo+1)
@@ -63,12 +75,13 @@ function showFrame(){
    strip.style.transition='opacity .16s';strip.style.opacity='0'
   }else{strip.style.transition='none';strip.style.opacity='1'}
  }else if(blocked){strip.style.opacity='0';photo.src=side?'side.webp':'day.webp'}
- let a=Math.atan(.25)*(1-t)-Math.atan(.6)*t,rad=Math.hypot(6,1.5)*(1-t)+Math.hypot(5,3)*t
- camera.fov=360/Math.PI*Math.atan(9/(41-4*t));camera.position.set(rad*Math.sin(a),-rad*Math.cos(a),2.63+t*.25+extra);camera.lookAt(0,0,.79-.1*t)
- camera.updateProjectionMatrix();project()
+ projectDesk()
  frame.classList.toggle('daylight',!live&&t===0&&!drag?.moved)
  
  if(live){
+  camera.fov=360/Math.PI*Math.atan(1/lens.f)
+  camera.position.set(lens.x,lens.y,lens.z);camera.lookAt(0,0,lens.aim)
+  camera.updateProjectionMatrix()
   sun.intensity=2.2;ambient.intensity=2;bulb.intensity=lampOn?1.55:0;renderer.render(scene,camera)
  }
 }
@@ -90,7 +103,7 @@ function tick(now){
    const {start,duration,from,to,v}=move
    const u=Math.min(1,(now-start)/duration)
    const ease=u*u*u*(10+u*(-15+6*u))
-   t=THREE.MathUtils.clamp(from+(to-from)*ease+v*u*(1-u)**3,0,1)
+   t=clamp(from+(to-from)*ease+v*u*(1-u)**3,0,1)
    velocity=((to-from)*30*u*u*(1-u)**2+v*(1-u)**2*(1-4*u))*1000/duration
    if(u>=1){t=dest;velocity=0;move=null}
   }else move=null
@@ -103,18 +116,29 @@ function tick(now){
 }
 function wake(){
  pending=true;reflect()
+ if(!preparing)prepare()
  if((!blocked&&!(cache[0]&&cache[48]))||running)return
  last=performance.now();running=true;requestAnimationFrame(tick)
 }
-angle.onclick=()=>{side=!side;target=+side;wake()}
-if(!document.createElement('canvas').getContext('webgl2'))orbit.hidden=true
-orbit.onclick=()=>{
+angle.addEventListener('pointerenter',requestMotion,{once:true})
+angle.addEventListener('focus',requestMotion,{once:true})
+angle.onclick=()=>{requestMotion();side=!side;target=+side;wake()}
+if(!window.WebGL2RenderingContext)orbit.hidden=true
+function library(src){
+ return new Promise((resolve,reject)=>{
+  const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=reject
+  document.head.append(el)
+ })
+}
+orbit.onclick=async()=>{
  if(!renderer){
-  if(typeof items==='undefined'){
-   orbit.disabled=true;orbit.textContent='Loading…'
-   let script=document.createElement('script');script.src='scene.js';script.onload=()=>{orbit.disabled=false;orbit.click()};script.onerror=()=>{orbit.disabled=false;reflect()};document.head.append(script);return
-  }
-  init()
+  orbit.disabled=true;orbit.textContent='Loading…'
+  try{
+   if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL unavailable')
+   await Promise.all([window.THREE||library('three.js'),typeof items!=='undefined'||library('scene.js')])
+   init()
+  }catch(e){orbit.hidden=true;return}
+  finally{orbit.disabled=false;reflect()}
  }
  live=!live;strip.style.opacity='0';renderer.domElement.style.opacity=+live;wake()
 }
@@ -128,19 +152,19 @@ frame.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(!drag.moved&&Math.abs(dx)+(live?Math.abs(dy):0)<6)return
- if(!drag.moved){drag.moved=suppress=true;frame.setPointerCapture(e.pointerId)}
- target=T.MathUtils.clamp(drag.t+dx/(frame.clientWidth*.52),0,1)
+ if(!drag.moved){requestMotion();drag.moved=suppress=true;frame.setPointerCapture(e.pointerId)}
+ target=clamp(drag.t+dx/(frame.clientWidth*.52),0,1)
  const dt=Math.max(8,e.timeStamp-drag.at)
  drag.speed=.65*drag.speed+.35*(target-drag.previous)*1000/dt
  drag.previous=target;drag.at=e.timeStamp
- if(live)extra=T.MathUtils.clamp(drag.h+dy*.006,-.58,1.35)
+ if(live)extra=clamp(drag.h+dy*.006,-.58,1.35)
  side=target>.5;wake()
 }
 function release(e){
  if(!drag||drag.id!==e.pointerId)return
  let moved=drag.moved
  if(moved&&!live&&!reduced.matches){
-  velocity=e.timeStamp-drag.at<90?T.MathUtils.clamp(drag.speed,-1.6,1.6):0
+  velocity=e.timeStamp-drag.at<90?clamp(drag.speed,-1.6,1.6):0
   side=target+.12*velocity>.5
   if((+side-t)*velocity<0)velocity=0
   move=null
@@ -151,4 +175,10 @@ function release(e){
 frame.onpointerup=frame.onpointercancel=release
 frame.onpointerleave=e=>{if(!drag?.moved)release(e)}
 strip.style.pointerEvents='none'
-deskW=frame.clientWidth;deskH=frame.clientHeight;showFrame();reflect();prepare()
+deskW=frame.clientWidth;deskH=frame.clientHeight;showFrame();reflect()
+ // Fetch only the side still after both previews have had a head start.
+ if(!navigator.connection?.saveData){
+  const warm=()=>setTimeout(prepare,1200)
+  if(document.readyState==='complete')warm()
+  else addEventListener('load',warm,{once:true})
+ }

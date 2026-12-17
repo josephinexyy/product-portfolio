@@ -27,14 +27,14 @@ const compact=matchMedia('(max-width:760px)')
 const strip=document.createElement('canvas'),ctx=strip.getContext('2d',{alpha:false})
 strip.width=compact.matches?800:1280;strip.height=strip.width/2;strip.style.opacity='0';frame.insertBefore(strip,surfaces[0].el)
 const sequences=Array.from({length:49},(_,i)=>i===0?'day.webp':i===48?'side.webp':'motion/'+String(i).padStart(2,'0')+'.webp')
-let cache=[],running=false,t=0,target=0,velocity=0,last=0,dim=0,ready=false,extra=0,pending=false,blocked=false
+let cache=[],running=false,t=0,target=0,velocity=0,last=0,ready=false,extra=0,pending=false,blocked=false
 async function load(i){
- const img=new Image();img.src=i===49?'night.webp':sequences[i];await img.decode()
+ const img=new Image();img.src=sequences[i];await img.decode()
  cache[i]=img
 }
 async function prepare(){
  try{
- await load(0); await Promise.all([48,49].map(load)); if(pending)wake()
+ await load(0); await load(48); if(pending)wake()
  let queue=Array.from({length:47},(_,i)=>i+1)
  if(compact.matches||navigator.connection?.saveData)queue=queue.filter(i=>i%2===0)
  if(reduced.matches)queue=[]
@@ -45,43 +45,39 @@ async function prepare(){
 }
 function reflect(){
  angle.textContent=side?'Front view':'Side view'
- dusk.textContent=night?'Day':'Dusk'
  orbit.textContent=live?'Exit 3D':'Free 3D'
  hint.textContent=blocked?'Select a view':!ready&&pending?'Loading views…':compact.matches?'Tap or drag':'Select an object · Drag to explore'
 }
 function showFrame(){
  let n=t*48,lo=Math.floor(n),hi=Math.min(48,lo+1)
- if(!blocked&&cache[0]&&cache[48]&&cache[49]&&!live){
+ if(!blocked&&cache[0]&&cache[48]&&!live){
   while(!cache[lo])lo--
   while(!cache[hi])hi++
   ctx.drawImage(cache[lo],0,0,strip.width,strip.height)
   if(n>lo){ctx.globalAlpha=(n-lo)/(hi-lo);ctx.drawImage(cache[hi],0,0,strip.width,strip.height)}
-  if(dim>0){ctx.globalAlpha=dim;ctx.drawImage(cache[49],0,0,strip.width,strip.height)}
   ctx.globalAlpha=1
-  const still=!live&&(t===0||t===1)&&(dim===1||dim===0)&&!drag
+  const still=!live&&(t===0||t===1)&&!drag
   if(still){
-   const src=dim?'night.webp':t?'side.webp':'day.webp'
+   const src=t?'side.webp':'day.webp'
    if(photo.getAttribute('src')!==src)photo.src=src
    strip.style.transition='opacity .16s';strip.style.opacity='0'
   }else{strip.style.transition='none';strip.style.opacity='1'}
- }else if(blocked){strip.style.opacity='0';photo.src=night?'night.webp':side?'side.webp':'day.webp'}
+ }else if(blocked){strip.style.opacity='0';photo.src=side?'side.webp':'day.webp'}
  let a=Math.atan(.25)*(1-t)-Math.atan(.6)*t,rad=Math.hypot(6,1.5)*(1-t)+Math.hypot(5,3)*t
  camera.fov=360/Math.PI*Math.atan(9/(41-4*t));camera.position.set(rad*Math.sin(a),-rad*Math.cos(a),2.63+t*.25+extra);camera.lookAt(0,0,.79-.1*t)
- frame.style.setProperty('--tone',String(1-.39*dim))
  camera.updateProjectionMatrix();project()
- frame.classList.toggle('daylight',!live&&t===0&&dim===0&&!night&&!drag?.moved)
+ frame.classList.toggle('daylight',!live&&t===0&&!drag?.moved)
  
  if(live){
-  sun.intensity=2.2-dim*2;ambient.intensity=2-dim*1.5;bulb.intensity=.37+2*dim;renderer.render(scene,camera)
+  sun.intensity=2.2;ambient.intensity=2;bulb.intensity=lampOn?1.55:0;renderer.render(scene,camera)
  }
 }
 // Time-based Hermite easing. A reversal inherits the velocity of the previous move.
 let move=null
 function tick(now){
  const dt=Math.max(.001,(now-last)/1000);last=now
- let dest=night?0:target
- if(!night&&dim>.001&&dest>0)dest=0
- if(reduced.matches||blocked){t=target;velocity=0;dim=+night;extra=0;move=null}
+ const dest=target
+ if(reduced.matches||blocked){t=target;velocity=0;extra=0;move=null}
  else{
   if(drag?.moved){
    t+=(dest-t)*(1-Math.exp(-42*dt));velocity=0;move=null
@@ -98,22 +94,19 @@ function tick(now){
    velocity=((to-from)*30*u*u*(1-u)**2+v*(1-u)**2*(1-4*u))*1000/duration
    if(u>=1){t=dest;velocity=0;move=null}
   }else move=null
-  const aim=night&&t===0?1:0
-  dim+=(aim-dim)*(1-Math.exp(-dt*11));if(Math.abs(dim-aim)<.01)dim=aim
   if(!live){extra*=Math.exp(-dt*15);if(Math.abs(extra)<.002)extra=0}
  }
  showFrame()
- running=t!==target||velocity!==0||dim!==+night||(!live&&extra!==0)
+ running=t!==target||velocity!==0||(!live&&extra!==0)
  frame.classList.toggle('moving',running||!!drag?.moved)
  if(running)requestAnimationFrame(tick)
 }
 function wake(){
  pending=true;reflect()
- if((!blocked&&!(cache[0]&&cache[48]&&cache[49]))||running)return
+ if((!blocked&&!(cache[0]&&cache[48]))||running)return
  last=performance.now();running=true;requestAnimationFrame(tick)
 }
-angle.onclick=()=>{night=false;side=!side;target=+side;wake()}
-dusk.onclick=()=>{night=!night;side=false;target=0;wake()}
+angle.onclick=()=>{side=!side;target=+side;wake()}
 if(!document.createElement('canvas').getContext('webgl2'))orbit.hidden=true
 orbit.onclick=()=>{
  if(!renderer){
@@ -136,7 +129,7 @@ frame.onpointermove=e=>{
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(!drag.moved&&Math.abs(dx)+(live?Math.abs(dy):0)<6)return
  if(!drag.moved){drag.moved=suppress=true;frame.setPointerCapture(e.pointerId)}
- night=false;target=T.MathUtils.clamp(drag.t+dx/(frame.clientWidth*.52),0,1)
+ target=T.MathUtils.clamp(drag.t+dx/(frame.clientWidth*.52),0,1)
  const dt=Math.max(8,e.timeStamp-drag.at)
  drag.speed=.65*drag.speed+.35*(target-drag.previous)*1000/dt
  drag.previous=target;drag.at=e.timeStamp

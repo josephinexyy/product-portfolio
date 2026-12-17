@@ -81,10 +81,49 @@ figure.expanding #photo,figure.expanding canvas,figure.expanding .surface{filter
  #viewer nav a,#viewer nav button{min-height:44px;display:flex;align-items:center}
 }
 @media(prefers-reduced-motion:reduce){#frame .weather,.hit:before,.hit:after{transition:none}}
+#frame{--tone:1;--wash:transparent;--beam:0;--grade:brightness(1);transform-origin:16% 25%}
+#photo,#frame canvas{filter:var(--grade);transition:filter .85s}
+#frame .surface{transition:filter .8s}
+#frame .preview:not(.zoom){transition:opacity .24s,filter .4s}
+#frame[data-period=night] .preview:not(.lit):not(.zoom){filter:brightness(.8)}
+#frame .atmosphere,#frame .lampLight{position:absolute;inset:0;pointer-events:none}
+.atmosphere{background:var(--wash);transition:background .85s}
+.lampLight{opacity:var(--beam);transition:opacity .65s ease-in-out;mix-blend-mode:screen;
+ background:radial-gradient(ellipse 12% 13% at var(--lx) var(--ly),#ffdda1ab 0%,#ffbf6844 72%,transparent 100%),
+ radial-gradient(ellipse 28% 50% at var(--lx) var(--ly),#ff9b393d,transparent 94%),
+ radial-gradient(ellipse 21% 12% at var(--bx) var(--by),#ffa43764,transparent 94%)}
+#frame[data-period=night] #rays,#frame[data-period=night] #tree{opacity:.28}
+#frame[data-period=golden] #rays{fill:#ffbb554d}
+#frame[data-period=morning] #rays{opacity:.55}
+#frame .hit.windowHit span{bottom:48%}
+#frame .hit.windowHit:before,#frame .hit.windowHit:after{top:36%}
+#frame .hit.lampHit:before,#frame .hit.lampHit:after{top:13%}
+#frame .lampHit[aria-pressed=true]:before{background:#ffb764}
+#frame .hit.lampHit span{bottom:13%}
+.bar{gap:12px}.bar .tools{align-items:center;gap:18px}
+#period{appearance:none;background:transparent;color:inherit;border:0;cursor:pointer;padding:3px 18px 3px 0;font:inherit;max-width:180px}
+.periodWrap{position:relative;display:inline-flex;align-items:center}
+.periodWrap:after{content:"";position:absolute;right:3px;top:43%;width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);pointer-events:none}
+#lightToggle{display:flex;align-items:center;gap:7px}
+#lightToggle:before{content:'';width:8px;height:8px;border:1px solid #8c857c;border-radius:100%}
+#lightToggle[aria-pressed=true]:before{background:#e98934;border-color:#d97e2c;box-shadow:0 0 7px #e6904780}
+#lookout{position:absolute;inset:0;z-index:8;background:#adbcd3;opacity:0;transition:opacity .48s;overflow:hidden}
+#lookout.open{opacity:1}
+#lookout canvas{width:100%;height:100%}
+#returnDesk{position:absolute;top:5%;left:3%;padding:10px 16px;border-radius:24px;background:#faf8f0eb;color:#29261e;font-size:14px;box-shadow:0 2px 14px #18243a22}
+#returnDesk:hover{background:white}
+#frame.approach{transition:transform 1.25s cubic-bezier(.45,0,.16,1)}
+#frame.approach .hit{visibility:hidden}
+#frame.closeup{transform:scale(2.68)}
+#frame.closeup .preview{opacity:0!important}
+@media(max-width:1000px){.bar>small{display:none}.bar .tools{gap:13px}}
+@media(max-width:760px){.bar .tools{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%}#hint{display:none}#period{min-height:44px;max-width:155px}.bar{font-size:13px}#returnDesk{min-height:42px;font-size:13px;padding:7px 14px}#frame .windowHit{min-width:52px;min-height:54px}}
+@media(max-width:440px){.bar .tools{gap:5px;font-size:12px}#period{max-width:138px}}
+@media(prefers-reduced-motion:reduce){#frame.approach,#lookout,#frame .surface,#frame .lampLight,#frame .atmosphere,#frame canvas,#photo{transition:none}}
 </style>
 <main><header><h1>Josephine <em>Xiang</em></h1><p>I design consumer electronics<br> and build software and games.</p><nav><button onclick="openCard(3)">About</button><a href="https://github.com/josephinexyy">GitHub</a></nav></header>
-<figure><div id=frame><img id=photo alt="A walnut desk with a handheld console, laptop and charging station" src=day.webp draggable=false><div id=toast></div></div></figure>
-<div class=bar><small>Selected work</small><span id=hint>Drag to explore</span><div><button id=orbit>Rotate</button><button id=angle>Side view</button><button id=dusk>Dusk</button></div></div>
+<figure><div id=frame><img id=photo alt="A walnut desk with a handheld console, laptop and charging station" src=day.webp draggable=false><div id=toast></div></div><div id="lookout" hidden><canvas id="harbour" role="img" aria-label="Jacarandas overlooking Sydney Harbour"></canvas><button id="returnDesk">← Back to desk</button></div></figure>
+<div class=bar><small>Selected work</small><span id=hint>Drag to explore</span><div class="tools"><button id=orbit>Rotate</button><button id=angle>Side view</button><button id="windowToggle">Window</button><button id="lightToggle" aria-pressed="false">Lamp</button><label class="periodWrap"><select id="period" aria-label="Studio lighting"><option value="auto">Auto · Sydney</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="golden">Golden hour</option><option value="night">Night</option></select></label></div></div>
 <div class=row><button onclick="openCard(0)"><small>01</small>Invoice Workspace</button><button onclick="openCard(1)"><small>02</small>Aini Laoji</button><button onclick="openCard(2)"><small>03</small>VOLT 300</button></div>
 <footer><button onclick="openCard(4)">Design notes →</button><small id=time></small></footer></main>
 <dialog id=panel aria-labelledby=heading><button id=exit aria-label="Close" onclick="panel.close()">×</button><article><aside id=art></aside><section id=info></section></article></dialog>
@@ -132,10 +171,17 @@ function powerDemo(){
 }
 panel.onclick=e=>{if(e.target===panel)panel.close()}
 function clock(){time.textContent='Sydney　'+new Date().toLocaleTimeString('en-GB',{timeZone:'Australia/Sydney',hour:'2-digit',minute:'2-digit'})}clock();setInterval(clock,15000)
-let side=false,night=false,live=false,spin,drag,timeout
+let side=false,live=false,spin,drag,timeout
 const points=[[-.31,.23,.54],[-1.87,-.353,.3585],[1.08,-.54,.21],[2.39,-.35,.28],[-2.72,1.42,1.13],[1.57,.68,1.33]]
-const buttons=points.map((v,i)=>{if(i===4)return null;let b=document.createElement('button');b.className='hit';b.innerHTML='<span>'+(['Invoice Workspace','Aini Laoji','VOLT 300','Design notes','','Change lighting'][i])+'</span>';b.onclick=()=>i===5?dusk.click():openCard(i===3?4:i);frame.append(b);return b})
-let flower
-function position(project){points.forEach((v,i)=>{let [x,y]=project(v);if(i===4){flower=[x,y];return}Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,0,14][i]+'%',height:[44,22,20,19,0,24][i]+'%'})})}
-frame.addEventListener('click',e=>{if(e.target!==frame)return;let b=frame.getBoundingClientRect();if(Math.abs((e.clientX-b.left)/b.width*100-flower[0])<10&&Math.abs((e.clientY-b.top)/b.height*100-flower[1])<18){toast.textContent='I’ll find my way back.';clearTimeout(timeout);timeout=setTimeout(()=>toast.textContent='',4600)}})
-</script><script src="three.js"></script><script src="screens.js?v=721"></script><script src="room.js?v=7"></script><script src="daylight.js?v=7"></script></html>
+const buttons=points.map((v,i)=>{let b=document.createElement('button');b.className='hit';b.innerHTML='<span>'+(['Invoice Workspace','Aini Laoji','VOLT 300','Design notes','Look outside','Switch lamp on'][i])+'</span>';b.onclick=()=>i===5?document.getElementById('lightToggle').click():i===4?document.getElementById('windowToggle').click():openCard(i===3?4:i);frame.append(b);return b})
+function position(project){
+ points.forEach((v,i)=>{
+  let [x,y]=project(v)
+  if(i===4){x=15-9*t;y=24}
+  Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,28,23][i]+'%',height:[44,22,20,19,43,42][i]+'%'})
+ })
+ const [lx,ly]=project(points[5]),[bx,by]=project([1.57,.62,.04])
+ for(const [key,value] of Object.entries({lx,ly,bx,by}))frame.style.setProperty('--'+key,value+'%')
+}
+let lampOn=false
+</script><script src="three.js"></script><script src="screens.js?v=721"></script><script src="room.js?v=8"></script><script src="daylight.js?v=7"></script><script src="studio-light.js?v=8"></script></html>

@@ -10,13 +10,20 @@ function surface(name,w,h,origin,u,v,html=''){
  surfaces.push({el,w,h,origin,u,v})
  return el
 }
-surface('foot',1100,510,[-2.42,-.415,.205],[1.1,0,0],[0,-.51,0])
-surface('cradle',1080,105,[-2.41,-.916,.212],[1.08,0,0],[0,.008,-.105],'<i></i>')
-// 3:4 rise/run, with a narrow lower lip that rests on the cradle.
-const shell=[-2.44,-.493,.561], across=[1.14,0,0], down=[0,-.432,-.324]
-surface('rim',1140,540,[-2.44,-.46,.511],across,down)
-surface('console',1140,540,shell,across,down,
- '<div class="cross"></div><div class="pad"><i></i><i></i><i></i><i></i></div><div class="slots"></div>')
+// The desk mat sits in world space, below the single handheld and its stand.
+surface('felt',1620,1180,[-2.84,.103,.006],[1.62,0,0],[0,-1.18,0])
+surface('contact',1170,720,[-2.45,-.095,.016],[1.17,0,0],[0,-.72,0])
+surface('base',578,316,[-2.159,-.174,.033],[.578,0,0],[0,-.316,0])
+surface('support',430,235,[-2.085,-.31,.262],[.43,0,0],[0,-.064,-.235])
+// Shell coordinates in millimetres. Every control shares the display plane.
+const point=(x,y,depth=0)=>[-2.412+x/1000,-.173-.00072*y+.000694*depth,.532-.000694*y-.00072*depth]
+const across=[1.084,0,0],down=[0,-.36,-.347]
+for(let i=8;i>0;i--){
+ const slice=surface('edge',1084,500,point(0,0,8*i),across,down)
+ slice.style.backgroundColor='hsl(35 13% '+(79-i*2.6)+'%)'
+}
+surface('console',1084,500,point(0,0),across,down,
+ '<div class="stick left"></div><div class="cross"></div><div class="pad"><i></i><i></i><i></i><i></i></div><div class="stick right"></div><div class="slots"></div><div class="slots other"></div>')
 const labels=['esc 1 2 3 4 5 6 7 8 9 0 − + ⌫','tab Q W E R T Y U I O P [ ] ∖','⇪ A S D F G H J K L : ” ↵ ·','⇧ Z X C V B N M , . / ⇧ ↑ ·','fn ⌃ ⌥ ⌘ · · · · · ⌘ ⌥ ← ↓ →','· · · · · · · · · · · · · ·']
 surface('legends',1610,606,[-1.115,.437,.091],[1.61,0,0],[0,-.606,0],
  labels.flatMap(row=>row.split(' ')).map(key=>'<span>'+key+'</span>').join(''))
@@ -24,7 +31,7 @@ surface('track',640,382,[-.63,-.167,.079],[.64,0,0],[0,-.382,0])
 surface('metal',1780,425,[-1.2,-.17,.075],[1.78,0,0],[0,-.425,0])
 const deskScreens = [
  {w:1180,h:710,origin:[-1.153,.436,1.135],u:[1.686,0,0],v:[0,0,-1.016]},
- {w:640,h:400,origin:[-2.202,-.543,.5235],u:[.664,0,0],v:[0,-.332,-.249]}
+ {w:640,h:400,origin:point(222,50),u:[.64,0,0],v:[0,-.288,-.2776]}
 ]
 const face=document.createElement('div')
 face.className='powerFace'

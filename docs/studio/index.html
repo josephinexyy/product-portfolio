@@ -34,21 +34,27 @@ html{scrollbar-gutter:stable}body.viewing{overflow:hidden}
 @media(max-width:760px){#hint{display:block;margin-right:auto;font-size:11px}.bar,.bar div{gap:6px}#angle{min-width:0}.hit{min-height:44px;min-width:44px}}
 @media(prefers-reduced-motion:reduce){.hit::after{animation:none;opacity:.6}}
 .surface{position:absolute;top:0;left:0;pointer-events:none;transform-origin:0 0}
-.foot{border-radius:100px;background:linear-gradient(#98928a,#383533);box-shadow:0 42px 45px 10px #27190980}
-.cradle{background:linear-gradient(#b1aca2,#e2dcd1 12%,#c6bfb5 60%,#91877d);border-radius:24px 24px 68px 68px;box-shadow:0 15px 25px #36241775}
-.cradle i{position:absolute;width:76px;height:10px;left:46%;top:51%;background:#655e53;border-radius:8px}
-.rim,.console{border-radius:119px}
-.rim{background:linear-gradient(100deg,#a8a199,#d0c8bc 15%,#bcb3a6 90%,#928c83);box-shadow:0 36px 36px #2c211a73}
-.console{background:linear-gradient(125deg,#fffdf0,#f4efe3 36%,#ded8cb 92%);box-shadow:inset 8px 12px 19px #fffef7,inset -9px -17px 23px #928a8077,0 8px 10px #4a3d3155}
-.console:before{content:'';position:absolute;inset:40px 211px;border-radius:28px;background:#1f2223;box-shadow:0 3px 6px #fff,0 -3px 6px #47433d}
-.cross,.pad{position:absolute;top:167px;width:176px;height:176px;filter:drop-shadow(5px 12px 6px #211f1e70)}
-.cross{left:22px}.pad{right:22px}
-.cross:before,.cross:after,.pad i{content:'';position:absolute;border-radius:10px;background:linear-gradient(130deg,#444442,#171716);box-shadow:inset 3px 5px 5px #7775,0 6px 0 #171615}
-.cross:before{inset:58px 0}.cross:after{inset:0 58px}
-.pad i{width:55px;height:55px;border-radius:50%;top:60px;left:0}
-.pad i:nth-child(2){left:60px;top:0}.pad i:nth-child(3){left:60px;top:120px}
-.pad i:last-child{left:120px;background:linear-gradient(135deg,#fe744a,#c63914);box-shadow:0 6px 0 #943014}
-.slots{position:absolute;top:408px;left:66px;width:92px;height:22px;background:repeating-linear-gradient(90deg,#726b64 0 6px,transparent 6px 16px)}
+.felt{border-radius:105px;background:radial-gradient(ellipse at 72% 30%,#54443b33,transparent 65%),linear-gradient(127deg,#82695b,#654f43 53%,#584539);box-shadow:inset 0 6px 5px #ffe6c644,0 10px 2px #402b21,0 18px 20px #31190c66}
+.felt:after{content:'';position:absolute;inset:24px;border:3px dashed #e5c9ac69;border-radius:86px}
+.contact{background:radial-gradient(ellipse,#180f09c7 0%,#24170d77 41%,transparent 70%)}
+.base{border-radius:64px;background:linear-gradient(113deg,#68635d,#232220 45%,#49433e);box-shadow:0 13px 1px #181614,0 18px 19px #170f0abd,inset 0 -6px 5px #ffffff24}
+.support{background:linear-gradient(#201e1c 55%,#45413d 95%,#292523);box-shadow:inset 6px 0 5px #ffffff21,10px 0 #211e1c}
+.edge,.console{border-radius:112px}
+.edge{background-image:linear-gradient(90deg,#38312c22,transparent 8%,#ffedd522 24%,transparent 89%,#412b1844)}
+.console{background:linear-gradient(132deg,#f8f4e9,#e9e5db 50%,#d3cdc1);box-shadow:inset 6px 9px 13px #fffdf4,inset -8px -12px 18px #928a8070}
+.console:before{content:'';position:absolute;inset:33px 201px;border-radius:30px;background:#161719;box-shadow:0 4px 4px #fff8,0 -3px 5px #605d56}
+.stick,.cross,.pad{position:absolute;width:134px;height:134px}
+.stick{border-radius:50%;background:radial-gradient(circle at 45% 40%,#4e4c49,#2a2928 47%,#595855 50%,#171717 57%,#100f0f 64%,#89857d 66%);box-shadow:1px 5px 4px #fff9,1px -3px 4px #4c453c80,4px 10px 9px #251d1744}
+.left{top:62px;left:39px}.right{top:263px;right:55px}
+.cross,.pad{filter:drop-shadow(4px 7px 5px #211f1e70)}
+.cross{left:55px;top:260px}.pad{right:37px;top:65px}
+.cross:before,.cross:after,.pad i{content:'';position:absolute;border-radius:9px;background:linear-gradient(135deg,#494744,#1d1c1c);box-shadow:inset 3px 4px 4px #7776,0 5px 0 #171615}
+.cross:before{inset:44px 0}.cross:after{inset:0 44px}
+.pad i{width:44px;height:44px;border-radius:50%;top:45px;left:0}
+.pad i:nth-child(2){left:45px;top:0}.pad i:nth-child(3){left:45px;top:90px}
+.pad i:last-child{left:90px;background:linear-gradient(135deg,#fe744a,#c63914);box-shadow:0 5px 0 #943014}
+.slots{position:absolute;top:431px;left:87px;width:67px;height:13px;background:repeating-linear-gradient(90deg,#726b64 0 5px,transparent 5px 13px)}
+.slots.other{left:auto;right:87px}
 .legends{display:grid;grid-template-columns:repeat(14,1fr);grid-template-rows:repeat(6,1fr);font:30px Arial;color:#fff9eac4;text-align:center;align-items:center}
 .track{border:4px solid #54504a70;border-radius:24px;box-shadow:0 5px 2px #fffb;background:linear-gradient(123deg,#ffffff15,#68645a18)}
 .metal{background:linear-gradient(105deg,transparent,#fff4 15%,transparent 42%,#39312b11)}
@@ -129,9 +135,9 @@ function powerDemo(){
 panel.onclick=e=>{if(e.target===panel)panel.close()}
 function clock(){time.textContent='Sydney　'+new Date().toLocaleTimeString('en-GB',{timeZone:'Australia/Sydney',hour:'2-digit',minute:'2-digit'})}clock();setInterval(clock,15000)
 let side=false,night=false,live=false,spin,drag,timeout
-const points=[[-.31,.23,.54],[-1.87,-.69,.36],[1.08,-.54,.21],[2.39,-.35,.28],[-2.72,1.42,1.13],[1.57,.68,1.33]]
+const points=[[-.31,.23,.54],[-1.87,-.353,.3585],[1.08,-.54,.21],[2.39,-.35,.28],[-2.72,1.42,1.13],[1.57,.68,1.33]]
 const buttons=points.map((v,i)=>{if(i===4)return null;let b=document.createElement('button');b.className='hit';b.innerHTML='<span>'+(['Invoice Workspace','Aini Laoji','VOLT 300','Design notes','','Change lighting'][i])+'</span>';b.onclick=()=>i===5?dusk.click():openCard(i===3?4:i);frame.append(b);return b})
 let flower
-function position(project){points.forEach((v,i)=>{let [x,y]=project(v);if(i===4){flower=[x,y];return}Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,0,14][i]+'%',height:[44,24,20,19,0,24][i]+'%'})})}
+function position(project){points.forEach((v,i)=>{let [x,y]=project(v);if(i===4){flower=[x,y];return}Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,0,14][i]+'%',height:[44,22,20,19,0,24][i]+'%'})})}
 frame.addEventListener('click',e=>{if(e.target!==frame)return;let b=frame.getBoundingClientRect();if(Math.abs((e.clientX-b.left)/b.width*100-flower[0])<10&&Math.abs((e.clientY-b.top)/b.height*100-flower[1])<18){toast.textContent='I’ll find my way back.';clearTimeout(timeout);timeout=setTimeout(()=>toast.textContent='',4600)}})
-</script><script src="three.js"></script><script src="screens.js?v=7"></script><script src="room.js?v=7"></script><script src="daylight.js?v=7"></script></html>
+</script><script src="three.js"></script><script src="screens.js?v=71"></script><script src="room.js?v=7"></script><script src="daylight.js?v=7"></script></html>

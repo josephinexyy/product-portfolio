@@ -11,7 +11,60 @@ function surface(name,w,h,origin,u,v,html=''){
  return el
 }
 // The desk mat sits in world space, below the single handheld and its stand.
-surface('felt',1620,1180,[-2.84,.103,.006],[1.62,0,0],[0,-1.18,0])
+surface('felt',1590,1180,[-2.84,.103,.006],[1.59,0,0],[0,-1.18,0])
+// One aluminium deck, in the same world coordinates as the screen hinge.
+// Key widths are in standard keyboard units. Each row spans 15 units.
+const deckRows=[
+ [['esc',1.5],...Array.from({length:12},(_,i)=>'F'+(i+1)),['◉',1.5]],
+ [...'`1234567890-=', ['delete',2]],
+ [['tab',1.5],...'QWERTYUIOP[]',['∖',1.5]],
+ [['caps lock',1.75],..."ASDFGHJKL;'",['return',2.25]],
+ [['shift',2.25],...'ZXCVBNM,./',['shift',2.75]],
+ ['fn','⌃','⌥',['⌘',1.25],['',5.25],['⌘',1.25],['⌥',1.25],'←','↑↓','→']
+]
+function deckArtwork(){
+ const rows=deckRows.map((row,r)=>{
+  let offset=0
+  const keys=row.map(item=>{
+   const [label,units]=Array.isArray(item)?item:[item,1]
+   const x=132+offset*101, y=r===0?67:147+(r-1)*93
+   offset+=units
+   const w=101*units-9,h=r===0?63:76
+   const size=label.length>2?23:r===0?24:32
+   const glyph=label==='↑↓'
+    ?'<path stroke="#171719" stroke-width="7" d="M0 38H92"/><text x="46" y="28">↑</text><text x="46" y="68">↓</text>'
+    :'<text x="'+w/2+'" y="'+(h/2+size*.34)+'">'+label+'</text>'
+   return `<g transform="translate(${x} ${y})" font-size="${size}">
+    <rect y="6" width="${w}" height="${h}" rx="13" fill="#111114"/>
+    <rect width="${w}" height="${h}" rx="13" fill="url(#cap)" stroke="#525254" stroke-width="2"/>
+    ${glyph}</g>`
+  })
+  return keys.join('')
+ }).join('')
+ return `<svg viewBox="0 0 1770 1040" width="1770" height="1040" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <linearGradient id="alloy" x2="1" y2=".15">
+  <stop stop-color="#c7c7c5"/><stop offset=".14" stop-color="#dadbd9"/><stop offset=".45" stop-color="#bbbcbf"/><stop offset=".8" stop-color="#b2b1af"/><stop offset="1" stop-color="#c9c8c3"/>
+ </linearGradient>
+ <linearGradient id="cap" x2=".25" y2="1"><stop stop-color="#414144"/><stop offset="1" stop-color="#29292b"/></linearGradient>
+ <linearGradient id="hinge" x2="0" y2="1"><stop stop-color="#0e0e10"/><stop offset=".5" stop-color="#414042"/><stop offset="1" stop-color="#19191a"/></linearGradient>
+ <linearGradient id="palm" x2=".1" y2="1"><stop stop-color="#342f29" stop-opacity=".18"/><stop offset=".37" stop-color="#342f29" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".07"/></linearGradient>
+ <pattern id="speaker" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="4" fill="#272726" opacity=".55"/></pattern>
+ </defs>
+ <rect width="1770" height="1040" rx="17" fill="url(#alloy)"/>
+ <rect width="1770" height="1040" rx="17" fill="url(#palm)"/>
+ <rect x="132" y="0" width="1506" height="33" rx="11" fill="url(#hinge)"/>
+ <path d="M182 2V32M1588 2V32" stroke="#858489" stroke-width="6"/>
+ <rect x="27" y="85" width="65" height="510" rx="10" fill="url(#speaker)"/>
+ <rect x="1678" y="85" width="65" height="510" rx="10" fill="url(#speaker)"/>
+ <rect x="117" y="52" width="1536" height="564" rx="28" fill="#19191a" stroke="#716f6b" stroke-width="4"/>
+ <g fill="#d5d4d2" text-anchor="middle" font-family="Arial,sans-serif">${rows}</g>
+ <rect x="546" y="661" width="678" height="330" rx="28" fill="#484747" fill-opacity=".07" stroke="#6f6d68" stroke-opacity=".6" stroke-width="6"/>
+ <path d="M569 669H1201" stroke="#615f5d" opacity=".17" stroke-width="5"/>
+ </svg>`
+}
+surface('deck',1770,1040,[-1.195,.451,.077],[1.77,0,0],[0,-1.04,0],
+ '<img draggable="false" alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(deckArtwork())+'">')
 surface('contact',1170,720,[-2.45,-.095,.016],[1.17,0,0],[0,-.72,0])
 surface('base',578,316,[-2.159,-.174,.033],[.578,0,0],[0,-.316,0])
 surface('support',430,235,[-2.085,-.31,.262],[.43,0,0],[0,-.064,-.235])
@@ -24,11 +77,6 @@ for(let i=8;i>0;i--){
 }
 surface('console',1084,500,point(0,0),across,down,
  '<div class="stick left"></div><div class="cross"></div><div class="pad"><i></i><i></i><i></i><i></i></div><div class="stick right"></div><div class="slots"></div><div class="slots other"></div>')
-const labels=['esc 1 2 3 4 5 6 7 8 9 0 − + ⌫','tab Q W E R T Y U I O P [ ] ∖','⇪ A S D F G H J K L : ” ↵ ·','⇧ Z X C V B N M , . / ⇧ ↑ ·','fn ⌃ ⌥ ⌘ · · · · · ⌘ ⌥ ← ↓ →','· · · · · · · · · · · · · ·']
-surface('legends',1610,606,[-1.115,.437,.091],[1.61,0,0],[0,-.606,0],
- labels.flatMap(row=>row.split(' ')).map(key=>'<span>'+key+'</span>').join(''))
-surface('track',640,382,[-.63,-.167,.079],[.64,0,0],[0,-.382,0])
-surface('metal',1780,425,[-1.2,-.17,.075],[1.78,0,0],[0,-.425,0])
 const deskScreens = [
  {w:1180,h:710,origin:[-1.153,.436,1.135],u:[1.686,0,0],v:[0,0,-1.016]},
  {w:640,h:400,origin:point(222,50),u:[.64,0,0],v:[0,-.288,-.2776]}

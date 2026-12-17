@@ -21,7 +21,7 @@ html{scrollbar-gutter:stable}body.viewing{overflow:hidden}
 .powerFace strong{top:25%;font:500 119px/1.1 Arial;letter-spacing:-6px}
 .powerFace em{left:78%;top:52%;font:34px Arial;color:#ff8b44}
 .powerFace i{bottom:14%;height:20px;width:36%;background:repeating-linear-gradient(90deg,#ff7d38 0 7px,transparent 7px 13px);transition:width .45s}
-.handheld:not(.zoom){outline:12px solid #212528;border-radius:9px;box-shadow:0 20px 0 8px #16191c;image-rendering:pixelated}
+.handheld:not(.zoom){border-radius:9px;image-rendering:pixelated}
 .preview.laptop.lit{filter:brightness(1.08) contrast(1.03);box-shadow:0 0 44px #fff6db55}
 .hit::before{content:'';position:absolute;top:5%;left:50%;width:8px;height:8px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 1px #53412d59,0 1px 6px #39231259;transform:translate(-50%,-50%);pointer-events:none}
 .hit::after{content:'';position:absolute;top:5%;left:50%;border:1px solid #fffdf0;border-radius:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;animation:ring 4s ease-out infinite}
@@ -33,6 +33,50 @@ html{scrollbar-gutter:stable}body.viewing{overflow:hidden}
 #frame.daylight .weather{display:block}
 @media(max-width:760px){#hint{display:block;margin-right:auto;font-size:11px}.bar,.bar div{gap:6px}#angle{min-width:0}.hit{min-height:44px;min-width:44px}}
 @media(prefers-reduced-motion:reduce){.hit::after{animation:none;opacity:.6}}
+.surface{position:absolute;top:0;left:0;pointer-events:none;transform-origin:0 0}
+.foot{border-radius:100px;background:linear-gradient(#98928a,#383533);box-shadow:0 42px 45px 10px #27190980}
+.cradle{background:linear-gradient(#b1aca2,#e2dcd1 12%,#c6bfb5 60%,#91877d);border-radius:24px 24px 68px 68px;box-shadow:0 15px 25px #36241775}
+.cradle i{position:absolute;width:76px;height:10px;left:46%;top:51%;background:#655e53;border-radius:8px}
+.rim,.console{border-radius:119px}
+.rim{background:linear-gradient(100deg,#a8a199,#d0c8bc 15%,#bcb3a6 90%,#928c83);box-shadow:0 36px 36px #2c211a73}
+.console{background:linear-gradient(125deg,#fffdf0,#f4efe3 36%,#ded8cb 92%);box-shadow:inset 8px 12px 19px #fffef7,inset -9px -17px 23px #928a8077,0 8px 10px #4a3d3155}
+.console:before{content:'';position:absolute;inset:40px 211px;border-radius:28px;background:#1f2223;box-shadow:0 3px 6px #fff,0 -3px 6px #47433d}
+.cross,.pad{position:absolute;top:167px;width:176px;height:176px;filter:drop-shadow(5px 12px 6px #211f1e70)}
+.cross{left:22px}.pad{right:22px}
+.cross:before,.cross:after,.pad i{content:'';position:absolute;border-radius:10px;background:linear-gradient(130deg,#444442,#171716);box-shadow:inset 3px 5px 5px #7775,0 6px 0 #171615}
+.cross:before{inset:58px 0}.cross:after{inset:0 58px}
+.pad i{width:55px;height:55px;border-radius:50%;top:60px;left:0}
+.pad i:nth-child(2){left:60px;top:0}.pad i:nth-child(3){left:60px;top:120px}
+.pad i:last-child{left:120px;background:linear-gradient(135deg,#fe744a,#c63914);box-shadow:0 6px 0 #943014}
+.slots{position:absolute;top:408px;left:66px;width:92px;height:22px;background:repeating-linear-gradient(90deg,#726b64 0 6px,transparent 6px 16px)}
+.legends{display:grid;grid-template-columns:repeat(14,1fr);grid-template-rows:repeat(6,1fr);font:30px Arial;color:#fff9eac4;text-align:center;align-items:center}
+.track{border:4px solid #54504a70;border-radius:24px;box-shadow:0 5px 2px #fffb;background:linear-gradient(123deg,#ffffff15,#68645a18)}
+.metal{background:linear-gradient(105deg,transparent,#fff4 15%,transparent 42%,#39312b11)}
+.powerFace{overflow:hidden;background:linear-gradient(120deg,#2c3036,#101214 60%);box-shadow:inset 0 4px 4px #ffffff25}
+.powerFace:after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 12%,#ffffff0c 44%,transparent 45%)}
+.powerFace strong{font:110px/1.2 'Courier New',monospace;letter-spacing:-4px;text-shadow:0 0 7px #eeffff55}
+.powerFace i{box-shadow:0 2px 9px #ff7d3833}
+#frame{--guide:1;--tone:1}
+.surface{filter:brightness(var(--tone))}
+.hit:before,.hit:after{transition:opacity .7s}
+#frame.quiet .hit:not(:hover,:focus-visible):before,#frame.quiet .hit:not(:hover,:focus-visible):after{opacity:0;animation:none}
+#frame .weather{display:block;opacity:0;transition:opacity .25s}
+#frame.daylight .weather{opacity:1}
+#frame.moving .weather{transition:none}
+figure.expanding #photo,figure.expanding canvas,figure.expanding .surface{filter:blur(2px)}
+@media(max-width:760px){
+ main{width:92%}header{padding:22px 0 18px;row-gap:12px}
+ header p{font-size:14px;line-height:1.45}header nav{gap:15px}
+ header nav a,header nav button,footer button,.bar button{min-height:44px;display:inline-flex;align-items:center}
+ .bar button[hidden]{display:none}
+ #frame{width:107%;margin-left:-3.5%}
+ .bar{padding:3px 0;flex-wrap:wrap}.bar div{gap:14px;margin-left:auto}
+ #hint{font-size:12px}.hit:before{width:6px;height:6px}.hit:after{width:12px;height:12px}
+ .row button,.row button+button{min-height:58px;align-items:center}
+ .row small{font-size:12px}footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ #viewer nav a,#viewer nav button{min-height:44px;display:flex;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){#frame .weather,.hit:before,.hit:after{transition:none}}
 </style>
 <main><header><h1>Josephine <em>Xiang</em></h1><p>I design consumer electronics<br> and build software and games.</p><nav><button onclick="openCard(3)">About</button><a href="https://github.com/josephinexyy">GitHub</a></nav></header>
 <figure><div id=frame><img id=photo alt="A walnut desk with a handheld console, laptop and charging station" src=day.webp draggable=false><div id=toast></div></div></figure>
@@ -85,9 +129,9 @@ function powerDemo(){
 panel.onclick=e=>{if(e.target===panel)panel.close()}
 function clock(){time.textContent='Sydney　'+new Date().toLocaleTimeString('en-GB',{timeZone:'Australia/Sydney',hour:'2-digit',minute:'2-digit'})}clock();setInterval(clock,15000)
 let side=false,night=false,live=false,spin,drag,timeout
-const points=[[-.31,.23,.54],[-1.87,-.67,.26],[1.08,-.54,.21],[2.39,-.35,.28],[-2.72,1.42,1.13],[1.57,.68,1.33]]
+const points=[[-.31,.23,.54],[-1.87,-.69,.36],[1.08,-.54,.21],[2.39,-.35,.28],[-2.72,1.42,1.13],[1.57,.68,1.33]]
 const buttons=points.map((v,i)=>{if(i===4)return null;let b=document.createElement('button');b.className='hit';b.innerHTML='<span>'+(['Invoice Workspace','Aini Laoji','VOLT 300','Design notes','','Change lighting'][i])+'</span>';b.onclick=()=>i===5?dusk.click():openCard(i===3?4:i);frame.append(b);return b})
 let flower
-function position(project){points.forEach((v,i)=>{let [x,y]=project(v);if(i===4){flower=[x,y];return}Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,0,14][i]+'%',height:[44,21,20,19,0,24][i]+'%'})})}
+function position(project){points.forEach((v,i)=>{let [x,y]=project(v);if(i===4){flower=[x,y];return}Object.assign(buttons[i].style,{left:x+'%',top:y+'%',width:[28,18,15,13,0,14][i]+'%',height:[44,24,20,19,0,24][i]+'%'})})}
 frame.addEventListener('click',e=>{if(e.target!==frame)return;let b=frame.getBoundingClientRect();if(Math.abs((e.clientX-b.left)/b.width*100-flower[0])<10&&Math.abs((e.clientY-b.top)/b.height*100-flower[1])<18){toast.textContent='I’ll find my way back.';clearTimeout(timeout);timeout=setTimeout(()=>toast.textContent='',4600)}})
-</script><script src="three.js"></script><script src="screens.js?v=6"></script><script src="room.js?v=6"></script><script src="daylight.js?v=6"></script></html>
+</script><script src="three.js"></script><script src="screens.js?v=7"></script><script src="room.js?v=7"></script><script src="daylight.js?v=7"></script></html>

@@ -1,7 +1,30 @@
 // Project both device displays from the same world coordinates as the camera.
+// Project the stand, shell and controls with the same camera as the game.
+const surfaces=[]
+function surface(name,w,h,origin,u,v,html=''){
+ const el=document.createElement('div')
+ el.className='surface '+name
+ el.style.width=w+'px';el.style.height=h+'px'
+ el.setAttribute('aria-hidden','true');el.innerHTML=html
+ frame.insertBefore(el,toast)
+ surfaces.push({el,w,h,origin,u,v})
+ return el
+}
+surface('foot',1100,510,[-2.42,-.415,.205],[1.1,0,0],[0,-.51,0])
+surface('cradle',1080,105,[-2.41,-.916,.212],[1.08,0,0],[0,.008,-.105],'<i></i>')
+// 3:4 rise/run, with a narrow lower lip that rests on the cradle.
+const shell=[-2.44,-.493,.561], across=[1.14,0,0], down=[0,-.432,-.324]
+surface('rim',1140,540,[-2.44,-.46,.511],across,down)
+surface('console',1140,540,shell,across,down,
+ '<div class="cross"></div><div class="pad"><i></i><i></i><i></i><i></i></div><div class="slots"></div>')
+const labels=['esc 1 2 3 4 5 6 7 8 9 0 − + ⌫','tab Q W E R T Y U I O P [ ] ∖','⇪ A S D F G H J K L : ” ↵ ·','⇧ Z X C V B N M , . / ⇧ ↑ ·','fn ⌃ ⌥ ⌘ · · · · · ⌘ ⌥ ← ↓ →','· · · · · · · · · · · · · ·']
+surface('legends',1610,606,[-1.115,.437,.091],[1.61,0,0],[0,-.606,0],
+ labels.flatMap(row=>row.split(' ')).map(key=>'<span>'+key+'</span>').join(''))
+surface('track',640,382,[-.63,-.167,.079],[.64,0,0],[0,-.382,0])
+surface('metal',1780,425,[-1.2,-.17,.075],[1.78,0,0],[0,-.425,0])
 const deskScreens = [
  {w:1180,h:710,origin:[-1.153,.436,1.135],u:[1.686,0,0],v:[0,0,-1.016]},
- {w:640,h:400,origin:[-2.165,-.577,.503],u:[.59,0,0],v:[0,-.287,-.312]}
+ {w:640,h:400,origin:[-2.202,-.543,.5235],u:[.664,0,0],v:[0,-.332,-.249]}
 ]
 const face=document.createElement('div')
 face.className='powerFace'
@@ -27,7 +50,7 @@ function fitDesk(){
 }
 function alignScreens(){
  const proj=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
- ;[...deskScreens,powerFace].forEach(s=>{
+ ;[...surfaces,...deskScreens,powerFace].forEach(s=>{
  const vec=(a,w)=>new THREE.Vector4(...a,w).applyMatrix4(proj)
  const a=vec(s.origin,1),b=vec(s.u,0).multiplyScalar(1/s.w),d=vec(s.v,0).multiplyScalar(1/s.h)
  const col=p=>[(p.x+p.w)*deskW/(2*a.w),(p.w-p.y)*deskH/(2*a.w),0,p.w/a.w]
@@ -55,8 +78,8 @@ function fly(s,forward){
  return new Promise(resolve=>{
   let start=performance.now()
   function step(now){
-   const t=Math.max(0,Math.min(1,(now-start)/(forward?560:420)))
-   let p=t*t*(3-2*t);if(!forward)p=1-p
+   const t=Math.max(0,Math.min(1,(now-start)/(forward?590:455)))
+   let p=t*t*t*(10+t*(-15+6*t));if(!forward)p=1-p
    s.el.style.transform='matrix3d('+full.map((n,j)=>s.matrix[j]*(1-p)+p*n).join(',')+')'
    if(t<1)requestAnimationFrame(step);else resolve()
   }

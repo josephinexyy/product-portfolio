@@ -14,6 +14,35 @@ async function transitionProject(s,enter){
  if(!enter)viewer.hidden=true
  fade.cancel()
 }
+let viewerDeadline
+function openViewerFrame(i,url){
+ clearTimeout(viewerDeadline)
+ viewer.querySelector('iframe')?.remove()
+ const wait=viewer.querySelector('.waiting'),label=wait.querySelector('.statusText'),retry=wait.querySelector('button')
+ wait.hidden=false;label.textContent='Opening…';retry.hidden=true
+ const app=document.createElement('iframe')
+ app.title=cards[i][0];app.allow='fullscreen'
+ const current=()=>active===i&&app.parentNode===viewer
+ function stalled(){
+  if(!current()||app.classList.contains('loaded'))return
+  label.textContent='Still waiting for '+cards[i][0]+'. Check your connection or open separately.'
+  retry.hidden=false
+ }
+ retry.onclick=()=>{if(current()){backBtn.focus({preventScroll:true});openViewerFrame(i,url)}}
+ app.onerror=stalled
+ app.onload=()=>{
+  if(!current())return
+  // A browser error page or a Pages 404 can also dispatch load.
+  if(new URL(url,location.href).origin===location.origin&&!app.contentDocument?.querySelector(i?'#scene':'#stats')){
+   stalled();return
+  }
+  clearTimeout(viewerDeadline)
+  if(document.activeElement===retry)backBtn.focus({preventScroll:true})
+  app.classList.add('loaded');wait.hidden=true
+ }
+ viewerDeadline=setTimeout(stalled,8000)
+ app.src=url;viewer.append(app)
+}
 function projectURL(i){return cards[i][4]}
 async function launch(i,push=true){
  if(active!==-1||opening)return
@@ -23,9 +52,7 @@ async function launch(i,push=true){
  const s=deskScreens[i],url=projectURL(i)
  viewer.querySelector('span').textContent=cards[i][0]
  viewer.querySelector('a').href=url
- const app=document.createElement('iframe')
- app.title=cards[i][0];app.src=url;app.allow='fullscreen';app.onload=()=>{app.classList.add('loaded');viewer.querySelector('.waiting').hidden=true}
- viewer.querySelector('.waiting').hidden=false;viewer.append(app)
+ openViewerFrame(i,url)
  if(push)history.pushState({studioApp:i},'',i?'#garden':'#invoice')
  viewer.hidden=false
  if(push&&!reduced.matches)await transitionProject(s,true)
@@ -34,6 +61,7 @@ async function launch(i,push=true){
 }
 async function returnHome(){
  if(active<0)return
+ clearTimeout(viewerDeadline)
  const s=deskScreens[active];active=-1;opening=true
  if(!reduced.matches)await transitionProject(s,false)
  viewer.hidden=true;document.querySelector('main').inert=false

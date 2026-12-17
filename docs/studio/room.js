@@ -44,15 +44,28 @@ async function prepare(){
  if(pending)wake()
  }catch(e){blocked=true;wake()}
 }
+let keyframes
+const economical=()=>navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType)
+function warmMotion(){
+ if(reduced.matches||economical())return
+ prepare()
+ // Only three evenly spaced frames on hover. Reuse in-flight requests.
+ return keyframes??=Promise.allSettled([24,12,36].map(load))
+}
 async function requestMotion(){
  if(motionRequested)return
  motionRequested=true
  prepare()
- let queue=Array.from({length:47},(_,i)=>i+1)
- if(compact.matches||navigator.connection?.saveData)queue=queue.filter(i=>i%2===0)
- if(reduced.matches)queue=[]
- queue.sort((a,b)=>(b&-b)-(a&-a))
- await Promise.all(Array.from({length:compact.matches?3:5},async()=>{while(queue.length){try{await load(queue.shift())}catch{/* Interpolate across missing frames. */}}}))
+ if(!reduced.matches&&!economical()){
+  await warmMotion()
+  const queue=[]
+  for(const step of compact.matches?[6,3]:[6,3,1]){
+   for(let i=step;i<48;i+=step)if(i%12&&!queue.includes(i))queue.push(i)
+  }
+  await Promise.all(Array.from({length:compact.matches?3:5},async()=>{
+   while(queue.length){try{await load(queue.shift())}catch{/* Blend available neighbours. */}}
+  }))
+ }
  ready=true;wake()
 }
 function reflect(){
@@ -120,8 +133,8 @@ function wake(){
  if((!blocked&&!(cache[0]&&cache[48]))||running)return
  last=performance.now();running=true;requestAnimationFrame(tick)
 }
-angle.addEventListener('pointerenter',requestMotion,{once:true})
-angle.addEventListener('focus',requestMotion,{once:true})
+angle.addEventListener('pointerenter',warmMotion,{once:true})
+angle.addEventListener('focus',warmMotion,{once:true})
 angle.onclick=()=>{requestMotion();side=!side;target=+side;wake()}
 if(!window.WebGL2RenderingContext)orbit.hidden=true
 function library(src){
@@ -177,7 +190,7 @@ frame.onpointerleave=e=>{if(!drag?.moved)release(e)}
 strip.style.pointerEvents='none'
 deskW=frame.clientWidth;deskH=frame.clientHeight;showFrame();reflect()
  // Fetch only the side still after both previews have had a head start.
- if(!navigator.connection?.saveData){
+ if(!economical()){
   const warm=()=>setTimeout(prepare,1200)
   if(document.readyState==='complete')warm()
   else addEventListener('load',warm,{once:true})

@@ -2813,20 +2813,33 @@ window.FarmAssets={"manifest":{"scale":2,"tile":16,"atlasSize":[256,366],"frames
  }
  // Date changes archive the previous day's activity and leave tasks and crops intact.
  document.addEventListener('visibilitychange',()=>{last=0;cancelDrag();});
- let last=0;
+ let last=0,paused=false,painted=false,timer,raf,clockTimer;
+ function suspend(){
+   clearTimeout(timer);cancelAnimationFrame(raf);clearInterval(clockTimer);last=0;
+ }
+ function resume(){
+   suspend();
+   if(!painted||paused||document.hidden)return;
+   clock();clockTimer=setInterval(clock,1000);
+   if(!motion?.matches)raf=requestAnimationFrame(frame);
+ }
+ addEventListener('message',event=>{
+   if(event.source!==parent||event.data?.type!=='studio-visibility'||typeof event.data.paused!=='boolean')return;
+   if(paused===event.data.paused)return;
+   paused=event.data.paused;resume();
+ });
+ document.addEventListener('visibilitychange',resume);
+ motion?.addEventListener?.('change',resume);
  function frame(now){
-   if(document.hidden||motion?.matches){
-     if(!last)draw();
-     last=now;setTimeout(()=>requestAnimationFrame(frame),500);return;
-   }
+   if(paused||document.hidden||motion?.matches)return;
    let elapsed=last?Math.min(2,Math.max(0,(now-last)/1000)):0;last=now;
    // Substeps keep low-FPS rendering from slowing movement, while tab returns do not catch up offline time.
    if(!document.hidden)while(elapsed>0){const dt=Math.min(.05,elapsed);update(dt);elapsed-=dt;}
-   draw();setTimeout(()=>requestAnimationFrame(frame),90);
+   draw();timer=setTimeout(()=>{raf=requestAnimationFrame(frame)},90);
  }
  function clock(){if(F.switchDay(data)){save();renderStats();renderHomeNote();}syncGrowth();renderNap();const d=new Date();$('clock').textContent=d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});$('dateLabel').textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日 · `+['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];}
- resumeScene();updateRoomControls();renderAll();clock();setInterval(clock,1000);save();A.ready.then(()=>{
-   requestAnimationFrame(frame);
+ resumeScene();updateRoomControls();renderAll();clock();save();A.ready.then(()=>{
+   draw();painted=true;parent.postMessage('studio-painted','*');resume();
    A.postcard($('journalLandscape'));landscapeReady=true;
    for(const icon of document.querySelectorAll('[data-ui-icon]'))icon.src=A.iconUrl(icon.dataset.uiIcon);
  }).catch(err=>{setStatus('素材没有加载出来');say(err.message);});

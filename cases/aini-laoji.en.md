@@ -1,8 +1,8 @@
-# Aini Laoji: a tiny garden that reflects my day
+# Aini Laoji
 
-**Josephine Xiang · Independent game and interaction design**
+English · [中文](aini-laoji.md)　 /　 [Portfolio](../README.en.md)
 
-[Play the game](https://josephinexyy.github.io/product-portfolio/garden/) · [中文版](aini-laoji.md) · [Offline v0.29.0](https://josephinexyy.github.io/product-portfolio/garden/aini-laoji-v0.29.0.zip)
+[Play](https://josephinexyy.github.io/product-portfolio/garden/) · [Download ZIP](https://josephinexyy.github.io/product-portfolio/garden/aini-laoji-v0.29.0.zip) · [Changes (中文)](aini-laoji-changelog.md) · [Feedback](https://github.com/josephinexyy/product-portfolio/issues/new/choose)
 
 ## Why I made it
 
@@ -10,9 +10,9 @@ Some days I would arrive at work in the morning and leave after dark, wondering 
 
 The game is a personal experiment in making ordinary routines visible. I wanted the garden to feel like a place to take a break, without making every pleasant activity conditional on finishing work.
 
-![Pixel cottage at version 0.25.0](../images/farm-room-v0.25.0.png)
+<img src="../images/farm-room-v0.25.0.png" width="680" alt="Pixel cottage at version 0.25.0">
 
-*Inside the cottage, I put a jasmine flower from the garden beside the bed.*
+Inside the cottage, I put a jasmine flower from the garden beside the bed.
 
 ## When does an interaction become a record?
 
@@ -39,6 +39,10 @@ I would see whether an unobtrusive reminder helps players remember to drink wate
 
 I am interested in connecting real events with the garden in future, such as wearable heart-rate records during a meeting. Those integrations are concepts; the current version relies on manual actions.
 
-**My role:** Product concept, game rules, interaction design, playtesting and iteration. I used AI assistance for implementation.
+My role: Product concept, game rules, interaction design, playtesting and iteration. I used AI assistance for implementation.
 
-**Assets:** [Character and cat asset credits](../NOTICES.md).
+Assets: [Character and cat asset credits](../NOTICES.md).
+
+---
+
+English · [中文](aini-laoji.md)　 /　 [Portfolio](../README.en.md)

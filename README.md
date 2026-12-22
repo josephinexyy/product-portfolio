@@ -1,5 +1,7 @@
 # Josephine Xiang 的作品集
 
+[English portfolio](README.en.md)
+
 我做消费电子产品，平时也给自己写点软件。一个用来理清在香港做业务时的单据，另一个陪我上班，到了午休就去躺吊床。
 
 [**逛逛我的数字工作室 ↗**](https://josephinexyy.github.io/product-portfolio/studio/)　·　[开票工作台](#本地开票工作台)　·　[像素小院](#爱你老己--像素小院)　·　[离线版](#离线使用与备份)
@@ -22,7 +24,7 @@
 
 早期版本里，我在公司设置里改了一次地址，重新导出的旧单据也跟着搬了家。后来我把签发方资料随业务一起保存。这样今天更新公司设置，去年那笔业务仍然能按当时的资料重新导出。
 
-[看工作台的设计与迭代](cases/local-billing-workspace.md)
+[看工作台的设计与迭代](cases/local-billing-workspace.md) · [English case study](cases/local-billing-workspace.en.md)
 
 ### 如果让 AI 来开单，什么时候值得打断我？
 
@@ -36,7 +38,7 @@
 
 ## 爱你老己 · 像素小院
 
-[进入小院](https://josephinexyy.github.io/product-portfolio/garden/)　·　[玩法和设计笔记](cases/aini-laoji.md)
+[进入小院](https://josephinexyy.github.io/product-portfolio/garden/)　·　[玩法和设计笔记](cases/aini-laoji.md) · [English case study](cases/aini-laoji.en.md)
 
 早上走进公司时天还亮着，下班出来已经黑了。最累的时候，感觉回家闭上眼睛，再一睁眼，人又坐在了工位上。
 

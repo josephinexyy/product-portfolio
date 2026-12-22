@@ -1,4 +1,4 @@
-# When should an invoice agent ask?
+# Checking amounts on repeat invoices
 
 English · [中文](invoice-agent.md)　 /　 [Portfolio](../README.en.md)
 
@@ -6,11 +6,11 @@ Design proposal · [Current features](local-billing-workspace.en.md) · [Try the
 
 > Can you bill ABC for last month’s design work? Twenty thousand again. Use the new address.
 
-Two clients in the ledger go by ABC. Only ABC Studio has a matching design job last month, but the contract says USD 18,000. Should the agent enter twenty thousand, copy the contract amount or interrupt the user? I would have it check the available evidence first, then ask the user to resolve the difference.
+Two clients use the name ABC. Only ABC Studio had design work on file last month. Its contract lists USD 18,000. The assistant would check for approved extras before asking the user to confirm the currency and explain the difference.
 
 The local workspace already extracts client details, manages jobs, records full payment and exports documents. The proposed agent has no access to the live ledger. The examples are fictional. Figures below are calculations or proposed acceptance criteria.
 
-## When is an agent worth building?
+## Choosing a workflow
 
 While designing the workspace, I found that changing the issuer’s address could also change an old document on re-export. The workspace now saves a snapshot of the issuer’s details when a job is created. That lesson matters for retrieval too. Which address to fetch depends on whether the user wants to start a new job or reprint an old invoice.
 
@@ -24,7 +24,7 @@ I would start with repeat clients and test the simplest viable approach for each
 
 The first version could search authorised records, ask questions and prepare a draft. The existing application would retain control of confirmation and final writes. If templates cover most jobs, I would reserve the agent for exceptions.
 
-## Which question is worth an interruption?
+## Resolving a discrepancy
 
 I would show the differences first, with a source for each field.
 
@@ -42,7 +42,7 @@ Suppose the user confirms that nothing has been paid and supplies a USD 2,000 ad
 
 I would weigh the expected loss avoided by asking against the cost of interrupting the user. A formatting choice can be undone. A currency conflict requires clarification. Final writes and external messages have separate authorisation requirements, regardless of model confidence. I would track questions per job, the share of necessary questions asked and the share of questions that were unnecessary.
 
-## What can the model do, and what must the application enforce?
+## Permissions and safeguards
 
 | Proposed tool | Input → result | Application control |
 | --- | --- | --- |
@@ -57,13 +57,13 @@ I would cap the scope, number of steps and cost of each task. If the model goes 
 
 Read the ledger back. A successful task leaves exactly one new job with the approved client, amount, currency and status. Previous documents must remain unchanged, even when the agent reports success.
 
-## How long should a correction last?
+## How long corrections apply
 
 “Use HKD this time” applies to one draft. “Use HKD for this client from now on” can become a preference after confirmation. Users should be able to inspect, change and delete it. Five previous USD transactions justify a suggestion. If a new contract specifies another currency, surface the conflict.
 
 I would keep task attachments, editable preferences, current client records and historical snapshots separate. The ledger stays local by default. Before cloud processing, show the excerpts, purpose and retention terms. Users can redact details or decline. Evaluation logs should retain only necessary, de-identified information.
 
-## Why 99% accuracy may still fail
+## Field accuracy and invoice errors
 
 Suppose a document has 10 required fields. If each has the same probability p of being correct and errors are independent, the probability of getting all ten right is p¹⁰.
 
@@ -79,7 +79,7 @@ At 99%, about 96 documents in every 1,000 would contain at least one error. In p
 
 What is an error worth preventing? Suppose model B costs an extra ¥0.07 per job and cuts one type of critical error from 1% to 0.1%. All else equal, B pays for itself when each such error costs more than ¥7.78 on average. A real comparison would include review time, retries, latency and the chance of catching errors before they cause harm. Any unauthorised write blocks release.
 
-## How much value does the agent add?
+## Comparing time and cost
 
 Start offline. I would prepare 200 fictional or de-identified cases, each labelled with required questions, permitted tools, prohibited actions and the expected final ledger state. I would reserve an independent test set and repeat high-risk cases.
 
@@ -103,7 +103,7 @@ I would balance user experience, document completeness, language and task comple
 - Cost. Divide the total cost of model calls, OCR, retrieval, retries and human review across all attempts by the number of correctly completed jobs.
 - Release decision. If C only beats B when documents disagree, keep templates for routine repeat work and offer the agent when a conflict appears.
 
-## Was the model wrong, or did the job change?
+## Distinguishing errors from changes
 
 Changing 18,000 to 20,000 might reflect newly agreed work. Switching to English could be a one-off delivery request. Treating every edit as an error could teach the next model to override an accurate contract.
 
@@ -111,13 +111,13 @@ I would separate recognition, retrieval, reasoning and validation failures from 
 
 Model upgrades face the same test. Hold prompts, retrieval settings, tools and test cases constant. Compare smaller and larger models on critical errors, tool order, consistency across runs, latency and cost per job. Run the candidate alongside the current version on de-identified inputs with writes disabled. Then pilot drafts with a small group and retain a way back to the prior model or manual workflow.
 
-## What remains valuable when any assistant can issue invoices?
+## Records and authorisation
 
 I would welcome a user starting a job in any assistant. The workspace should answer questions that depend on a reliable history. Has this job already been billed? Which version did the user approve? Why does today’s reprint still show the old address?
 
 In time, authorised assistants could use controlled interfaces for search, drafting and validation. Users would keep their records, proof of approval, exportable backups and historical snapshots when switching assistants.
 
-## What would I deliver as the product manager?
+## Pilot plan
 
 | Stage | Deliverables | Decision |
 | --- | --- | --- |

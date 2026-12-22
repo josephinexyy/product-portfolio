@@ -4,21 +4,21 @@ English · [中文](aini-laoji.md)　 /　 [Portfolio](../README.en.md)
 
 [Play](https://josephinexyy.github.io/product-portfolio/garden/) · [Download ZIP](https://josephinexyy.github.io/product-portfolio/garden/aini-laoji-v0.29.0.zip) · [Changes (中文)](aini-laoji-changelog.md) · [Feedback](https://github.com/josephinexyy/product-portfolio/issues/new/choose)
 
-## Why I made it
+## A day in the garden
 
-Some days I would arrive at work in the morning and leave after dark, wondering where the day had gone. I wanted a small character to go about that day with me. When I log a meeting, they walk into the village. When I take a nap, they climb into a hammock. When I get home, I can see what I did that day and leave a note for myself.
+In Aini Laoji, a journal entry starts long before you sit down to write.
 
-The game is a personal experiment in making ordinary routines visible. I wanted the garden to feel like a place to take a break, without making every pleasant activity conditional on finishing work.
+I gave each journal entry a place in the garden. Starting a nap sends the character to the hammock. Dragging them out early ends the timer and saves the actual length of the break. At the desk in the cottage, I can fill in anything I missed.
 
 <img src="../images/farm-room-v0.25.0.png" width="680" alt="Pixel cottage at version 0.25.0">
 
 Inside the cottage, I put a jasmine flower from the garden beside the bed.
 
-## When does an interaction become a record?
+## What goes into the journal
 
-The character can wander around the garden on its own. If it passes the well, should the game record that I drank a glass of water? I decided it should not. The character's movement and the player's real-life activity are distinct. Drinking water, taking a break and meeting with colleagues are recorded only when I deliberately start or log them.
+The character wanders past the well several times a day. Only a tap on the water action adds a drink to the journal. That leaves the character free to roam without filling the diary with events that never happened.
 
-I applied the same thinking to growing flowers. I can link a flower to a real task and harvest it when I finish. Or I can plant one simply because I would like to see it bloom.
+Players can link a task to a flower and harvest it when they tick the task off. Leave the field blank and the flower blooms in its own time.
 
 | Playtest observation | Design response |
 | --- | --- |

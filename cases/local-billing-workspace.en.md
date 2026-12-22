@@ -4,11 +4,11 @@ English · [中文](local-billing-workspace.md)　 /　 [Portfolio](../README.en
 
 [Try the demo](https://josephinexyy.github.io/product-portfolio/billing/?demo=1) · [Open ledger](https://josephinexyy.github.io/product-portfolio/billing/) · [Download ZIP](https://josephinexyy.github.io/product-portfolio/billing/Billing-Workspace-v0.2.0.zip) · [Guide (中文)](../USING_THE_APPS.md) · [Agent proposal](invoice-agent.en.md)
 
-## The two questions behind all the paperwork
+## One client, two jobs
 
-When I was handling business paperwork in Hong Kong, I kept moving between client details, payment requests, invoices and receipts. Most of the time, I only wanted to know two things: had the money arrived, and had I issued the right document?
+A client can pay for one job while a second invoice is still pending. A single status beside the client’s name would hide that distinction.
 
-I built a local workspace for freelancers and small service businesses that need to manage clients, payments and documents, including in HKD and USD. I kept the first version focused on one-person businesses rather than trying to build a full accounting system.
+I used the job as the unit of record. Jobs share a client profile, but each has its own currency, payment status and documents.
 
 <img src="../images/billing-overview.jpg" width="680" alt="Fictional demonstration ledger, with payment status and transactions">
 

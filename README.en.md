@@ -2,7 +2,7 @@
 
 English · [中文](README.md)　 /　 [Profile](https://github.com/josephinexyy)
 
-Two things I wanted to keep track of at work were outstanding payments and the length of my afternoon naps. They ended up in very different projects.
+Both projects run in a browser. The design notes cover decisions I revisited after testing, from what belongs on a reissued invoice to what counts as a journal entry.
 
 <a name="直接使用"></a>
 
@@ -10,29 +10,29 @@ Two things I wanted to keep track of at work were outstanding payments and the l
 
 ## Invoice Workspace
 
-When I handled paperwork in Hong Kong, I kept switching between contracts and receipts to check whether I’d been paid. Now I can open a job and see the client, payment and documents together.
+I built this tool for independent studios in Hong Kong. Enter the client, service and fee once to prepare a payment request. Once payment arrives, the same details carry through to the invoice and receipt.
 
 <a href="https://josephinexyy.github.io/product-portfolio/billing/?demo=1"><img src="images/billing-overview.jpg" width="680" alt="A demo ledger with separate HKD and USD balances"></a>
 
-Try confirming the HKD 1,234.50 payment, then check the balance above the ledger. The demo stays separate from your own records.
+The demo shows two jobs for one client. USD 250 has been paid and HKD 1,234.50 is still outstanding. The ledger keeps separate totals for each currency.
 
 [Try the demo](https://josephinexyy.github.io/product-portfolio/billing/?demo=1) · [Open my ledger](https://josephinexyy.github.io/product-portfolio/billing/) · [Design notes](cases/local-billing-workspace.en.md)
 
 ## Aini Laoji
 
-Some evenings I’d leave the office after dark feeling as though I’d only just sat down. I made a little character to keep me company. When I log a meeting, they head to the village. When I nap, they climb into a hammock.
+I wanted a journal I’d enjoy opening after work. In Aini Laoji, the character acts out the day as I log it. Back at the cottage, I can add a photo from the garden and a few lines of my own.
 
 <a href="https://josephinexyy.github.io/product-portfolio/garden/"><img src="images/farm-room-v0.25.0.png" width="680" alt="Milky in the cottage with jasmine by the bed"></a>
 
-I grew the jasmine by the bed. You can plant a task alongside a flower or leave that field blank.
+The jasmine beside the bed came from the garden. You can tie a flower to a task or simply let it grow.
 
 [Play](https://josephinexyy.github.io/product-portfolio/garden/) · [Game design](cases/aini-laoji.en.md)
 
 ## Concepts
 
-[Invoice agent](cases/invoice-agent.en.md)　I ask for 20,000, but the contract says 18,000. What should the assistant check before it asks me?
+[Invoice agent](cases/invoice-agent.en.md)　A design for flagging discrepancies between a billing request and a signed contract.
 
-[VOLT 300](https://josephinexyy.github.io/product-portfolio/studio/)　A desktop charger concept. Try sharing 300 W across several devices in the studio.
+[VOLT 300](https://josephinexyy.github.io/product-portfolio/studio/)　An interactive concept for a 300 W desktop charger. The simulator shows how connected devices share the available power.
 
 <a name="downloads"></a>
 
@@ -46,4 +46,4 @@ Unzip the download and open the HTML file in a browser. The ledger and game save
 
 ---
 
-I designed both apps and used AI to help write the code.
+I designed both applications and used AI to help write the code.

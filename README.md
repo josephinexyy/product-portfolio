@@ -2,7 +2,7 @@
 
 [English](README.en.md) · 中文　 /　 [个人主页](https://github.com/josephinexyy/josephinexyy/blob/main/README.zh-CN.md)
 
-这两个项目都跟我的工作有关。一个帮我记清哪笔款还没收，另一个记得我今天午睡了多久。
+开票工作台和《爱你老己》都可以直接在浏览器里体验。每个项目的设计笔记里，我挑了几个开发过程中实际遇到的问题，写下当时的取舍。
 
 <a name="直接使用"></a>
 
@@ -10,29 +10,29 @@
 
 ## 本地开票工作台
 
-在香港做业务时，我常常翻完合同又去查收据，就为了确认一笔钱到账没有。现在打开一笔业务，客户、款项和开过的单据都在一起。
+我为在香港接单的独立工作室做了一套开票工具。选好客户，填一次服务内容和金额，就能生成付款通知。确认全款到账后，沿用同一份资料开具发票和收据。
 
 <a href="https://josephinexyy.github.io/product-portfolio/billing/?demo=1"><img src="images/billing-overview.jpg" width="680" alt="演示账本中的港币和美元收款记录"></a>
 
-演示账本里有一笔 HKD 1,234.50 的待收款。试着确认到账，再回总览看看余额。演示数据和自己的账本分开保存。
+演示账本里，同一位客户已付 250 美元，另有 1,234.50 港币待收。两种币种分开汇总。
 
 [试用演示账本](https://josephinexyy.github.io/product-portfolio/billing/?demo=1) · [打开我的账本](https://josephinexyy.github.io/product-portfolio/billing/) · [设计笔记](cases/local-billing-workspace.md)
 
 ## 爱你老己 · 像素小院
 
-有时候下班天都黑了，我还觉得自己刚坐下。于是我做了个陪我上班的小人。我开会，他就去村口。我午休，他就躺进吊床。
+我想做一本下班后还愿意翻开的日记。记下一场会，角色就去村口。开始午休，角色会躺进吊床，猫也跟着睡一会儿。晚上回到小屋，可以把当天的照片和文字收进同一页。
 
 <a href="https://josephinexyy.github.io/product-portfolio/garden/"><img src="images/farm-room-v0.25.0.png" width="680" alt="小屋里的 Milky 和床头的茉莉"></a>
 
-床头那枝茉莉是我自己种的。种花时可以顺手记一件待办，也可以把那一栏空着。
+床头的茉莉可以从院子里摘。种花时可以关联一件待办，也可以只种花。
 
 [进小院](https://josephinexyy.github.io/product-portfolio/garden/) · [玩法和设计](cases/aini-laoji.md)
 
 ## 设计提案
 
-[AI 开票](cases/invoice-agent.md)　我说开两万，合同上却写着一万八。开票前，助手该先查什么？
+[开票助手](cases/invoice-agent.md)　给老客户开单时，如何核对合同金额、历史报价和本次变更。
 
-[VOLT 300](https://josephinexyy.github.io/product-portfolio/studio/)　桌面充电站概念。试试接入多台设备时，300 W 怎么分。
+[VOLT 300](https://josephinexyy.github.io/product-portfolio/studio/)　300 W 桌面充电站概念设计，可模拟多台设备同时充电时的功率分配。
 
 <a name="downloads"></a>
 
@@ -46,4 +46,4 @@
 
 ---
 
-两个应用的流程和交互由我设计，写代码时用了 AI 辅助。
+产品设计与开发由我完成，编程过程中使用了 AI 辅助。

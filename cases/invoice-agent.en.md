@@ -1,6 +1,6 @@
 # The Cost of Asking vs. the Cost of Being Wrong
 
-**Josephine Xiang · An invoice agent design proposal**　[中文版](invoice-agent.md) · [Try the current workspace](https://josephinexyy.github.io/product-portfolio/billing/?demo=1) · [Current features in Chinese](local-billing-workspace.md)
+**Josephine Xiang · An invoice agent design proposal**　[中文版](invoice-agent.md) · [Try the current workspace](https://josephinexyy.github.io/product-portfolio/billing/?demo=1) · [Current product case study](local-billing-workspace.en.md)
 
 > Can you bill ABC for last month’s design work? Twenty thousand again. Use the new address.
 
